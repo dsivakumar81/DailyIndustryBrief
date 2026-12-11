@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industry Intelligence Cockpit — Edition #10</title>
+<style>
+  :root {
+    --navy:#00294D; --navy-mid:#004B87; --navy-lt:#0067B1; --accent:#005EB8; --accent-br:#0078D4;
+    --white:#FFFFFF; --surf:#F7F8FA; --surf2:#EEF1F5; --surf3:#E2E7EE; --bdr:#D0D7E0; --bdr-mid:#B0BBCA;
+    --tx1:#00294D; --tx2:#1A2E40; --tx3:#4A5E72; --tx4:#7A8FA3; --txd:#A8B8C8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--surf); color: var(--tx2);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--navy); margin: 0; }
+  a { color: var(--accent); }
+
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    color: var(--white); padding: 40px 32px 28px;
+  }
+  .header-inner { max-width: 1280px; margin: 0 auto; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .header-title { font-size: 2.1rem; color: var(--white); letter-spacing: 0.01em; }
+  .header-meta { font-size: 0.9rem; color: var(--txd); margin-top: 6px; font-family: Inter, sans-serif; }
+  .edition-badge {
+    font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 16px; border-radius: 20px; color: var(--white); white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .archive-select {
+    font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: var(--white);
+    padding: 8px 14px; border-radius: 20px; cursor: pointer; appearance: none; -webkit-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23FFFFFF' d='M6 8 0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 10px;
+  }
+  .archive-select:hover { border-color: rgba(255,255,255,0.5); }
+  .archive-select option { color: var(--tx1); background: var(--white); }
+  .stat-pills { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+    padding: 10px 18px; min-width: 110px;
+  }
+  .stat-pill .num { font-family: Georgia, serif; font-size: 1.5rem; color: var(--white); display: block; line-height: 1.1; }
+  .stat-pill .lbl { font-size: 0.72rem; color: var(--txd); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .controls {
+    position: sticky; top: 0; z-index: 50; background: var(--white); border-bottom: 1px solid var(--bdr);
+    padding: 14px 32px; box-shadow: 0 2px 8px rgba(0,41,77,0.06);
+  }
+  .controls-inner { max-width: 1280px; margin: 0 auto; }
+  .search-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .search-input {
+    flex: 1; padding: 10px 16px; border: 1px solid var(--bdr-mid); border-radius: 8px; font-size: 0.95rem;
+    font-family: Inter, sans-serif; color: var(--tx1); background: var(--surf);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); background: var(--white); }
+  .geo-select {
+    padding: 10px 14px; border: 1px solid var(--bdr-mid); border-radius: 8px; font-family: Inter, sans-serif;
+    font-size: 0.9rem; color: var(--tx1); background: var(--white); cursor: pointer;
+  }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip {
+    font-family: Inter, sans-serif; font-size: 0.82rem; padding: 6px 14px; border-radius: 16px;
+    border: 1px solid var(--bdr-mid); background: var(--white); color: var(--tx3); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--white); }
+
+  .toc {
+    max-width: 1280px; margin: 0 auto; padding: 18px 32px 0; display: flex; gap: 8px 18px; flex-wrap: wrap;
+  }
+  .toc-link {
+    font-size: 0.82rem; color: var(--tx3); text-decoration: none; border-bottom: 1px dotted var(--bdr-mid);
+    padding-bottom: 2px;
+  }
+  .toc-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  .main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 60px; }
+
+  .section-head {
+    display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--navy); padding-bottom: 8px;
+    margin: 40px 0 20px;
+  }
+  .vertical-section:first-of-type .section-head { margin-top: 8px; }
+  .section-title { font-size: 1.5rem; }
+  .section-count { font-size: 0.82rem; color: var(--tx4); font-family: Inter, sans-serif; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--white); border: 1px solid var(--bdr); border-radius: 10px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 6px 18px rgba(0,41,77,0.1); transform: translateY(-2px); }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-family: Inter, sans-serif; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 3px 9px; border-radius: 4px;
+  }
+  .tag-topic { background: var(--surf3); color: var(--navy); }
+  .tag-lens { background: var(--navy); color: var(--white); }
+  .tag-geo { background: var(--white); color: var(--tx3); border: 1px solid var(--bdr-mid); }
+  .card-date { font-size: 0.75rem; color: var(--tx4); font-family: Inter, sans-serif; }
+  .card-headline { font-size: 1.08rem; line-height: 1.35; color: var(--tx1); }
+  .card-summary { font-size: 0.88rem; line-height: 1.5; color: var(--tx3); margin: 0; flex: 1; }
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center; padding-top: 8px;
+    border-top: 1px solid var(--surf2); font-family: Inter, sans-serif;
+  }
+  .card-source { font-size: 0.78rem; color: var(--tx4); font-weight: 600; }
+  .card-link { font-size: 0.82rem; font-weight: 600; text-decoration: none; color: var(--accent); }
+  .card-link:hover { color: var(--accent-br); }
+
+  .no-results { display: none; text-align: center; padding: 60px 20px; color: var(--tx4); font-family: Inter, sans-serif; }
+  .no-results.show { display: block; }
+
+  .footer {
+    background: var(--navy); color: var(--txd); padding: 32px; font-family: Inter, sans-serif; font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .footer-inner { max-width: 1280px; margin: 0 auto; }
+  .footer a { color: var(--white); }
+
+  @media (max-width: 640px) {
+    .header { padding: 28px 18px 20px; }
+    .header-title { font-size: 1.5rem; }
+    .controls { padding: 12px 18px; }
+    .main { padding: 20px 18px 40px; }
+    .toc { padding: 14px 18px 0; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <h1 class="header-title">Industry Intelligence Cockpit</h1>
+        <div class="header-meta">December 10, 2026 &middot; Cross-sector intelligence for insurance, healthcare &amp; wealth management</div>
+      </div>
+      <div class="header-actions">
+        <select id="archiveSelect" class="archive-select" onchange="if (this.value) window.location.href = this.value;">
+          <option value="">Archive</option>
+          <!--ARCHIVE_OPTIONS-->
+        </select>
+        <div class="edition-badge">Edition #10</div>
+      </div>
+    </div>
+    <div class="stat-pills">
+      <div class="stat-pill"><span class="num">12</span><span class="lbl">Verticals</span></div>
+      <div class="stat-pill"><span class="num">6</span><span class="lbl">Lenses</span></div>
+      <div class="stat-pill"><span class="num">5</span><span class="lbl">Geographies</span></div>
+      <div class="stat-pill"><span class="num">33</span><span class="lbl">Stories Today</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search headlines, summaries, topics&hellip;">
+      <select id="geoSelect" class="geo-select">
+        <option value="All">All Geographies</option>
+        <option value="United States">United States</option><option value="India">India</option><option value="UK/Europe">UK/Europe</option><option value="APAC">APAC</option><option value="Global">Global</option>
+      </select>
+    </div>
+    <div class="chip-row" id="verticalChips">
+      <button class="chip active" data-filter-type="vertical" data-value="All">All Verticals</button>
+      <button class="chip" data-filter-type="vertical" data-value="Life &amp; Annuities">Life &amp; Annuities</button><button class="chip" data-filter-type="vertical" data-value="Retirement">Retirement</button><button class="chip" data-filter-type="vertical" data-value="Investments">Investments</button><button class="chip" data-filter-type="vertical" data-value="Wealth Management">Wealth Management</button><button class="chip" data-filter-type="vertical" data-value="Property &amp; Casualty">Property &amp; Casualty</button><button class="chip" data-filter-type="vertical" data-value="Brokers &amp; MGA/GA">Brokers &amp; MGA/GA</button><button class="chip" data-filter-type="vertical" data-value="TPA">TPA</button><button class="chip" data-filter-type="vertical" data-value="FinTech">FinTech</button><button class="chip" data-filter-type="vertical" data-value="BrokerTech">BrokerTech</button><button class="chip" data-filter-type="vertical" data-value="Insurtech">Insurtech</button><button class="chip" data-filter-type="vertical" data-value="Health Insurance / Payer">Health Insurance / Payer</button><button class="chip" data-filter-type="vertical" data-value="Healthcare / Provider &amp; Clinical">Healthcare / Provider &amp; Clinical</button>
+    </div>
+    <div class="chip-row" id="lensChips">
+      <button class="chip chip-lens active" data-filter-type="lens" data-value="All">All Lenses</button>
+      <button class="chip chip-lens" data-filter-type="lens" data-value="M&amp;A">M&amp;A</button><button class="chip chip-lens" data-filter-type="lens" data-value="Investments &amp; Funding">Investments &amp; Funding</button><button class="chip chip-lens" data-filter-type="lens" data-value="Technology &amp; AI">Technology &amp; AI</button><button class="chip chip-lens" data-filter-type="lens" data-value="Market Economics">Market Economics</button><button class="chip chip-lens" data-filter-type="lens" data-value="Regulatory &amp; Policy">Regulatory &amp; Policy</button><button class="chip chip-lens" data-filter-type="lens" data-value="People &amp; Leadership">People &amp; Leadership</button>
+    </div>
+  </div>
+</div>
+
+<nav class="toc"><a href="#v-life-annuities" class="toc-link">Life &amp; Annuities</a><a href="#v-retirement" class="toc-link">Retirement</a><a href="#v-investments" class="toc-link">Investments</a><a href="#v-wealth-management" class="toc-link">Wealth Management</a><a href="#v-property-casualty" class="toc-link">Property &amp; Casualty</a><a href="#v-brokers-mga-ga" class="toc-link">Brokers &amp; MGA/GA</a><a href="#v-tpa" class="toc-link">TPA</a><a href="#v-fintech" class="toc-link">FinTech</a><a href="#v-brokertech" class="toc-link">BrokerTech</a><a href="#v-insurtech" class="toc-link">Insurtech</a><a href="#v-health-insurance-payer" class="toc-link">Health Insurance / Payer</a><a href="#v-healthcare-provider-clinical" class="toc-link">Healthcare / Provider &amp; Clinical</a></nav>
+
+<main class="main" id="main">
+  <section class="vertical-section" id="v-life-annuities" data-vertical-section="Life &amp; Annuities">
+      <div class="section-head">
+        <h2 class="section-title">Life &amp; Annuities</h2>
+        <span class="section-count">3 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Life &amp; Annuities" data-lens="Market Economics" data-geo="United States"
+                 data-search="u.s. annuity sales set a new quarterly record of about $126b in q3 2026, led by rilas limra&#x27;s preliminary data show third-quarter annuity sales up roughly 4% year over year to about $126.3 billion, with registered index-linked annuities reaching a record of about $25 billion while fixed indexed sales slipped versus 2025. annuity sales insurancenewsnet">
+          <div class="card-tags">
+            <span class="tag tag-topic">Annuity Sales</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-06</div>
+          <h3 class="card-headline">U.S. annuity sales set a new quarterly record of about $126B in Q3 2026, led by RILAs</h3>
+          <p class="card-summary">LIMRA&#x27;s preliminary data show third-quarter annuity sales up roughly 4% year over year to about $126.3 billion, with registered index-linked annuities reaching a record of about $25 billion while fixed indexed sales slipped versus 2025.</p>
+          <div class="card-footer">
+            <span class="card-source">InsuranceNewsNet</span>
+            <a class="card-link" href="https://insurancenewsnet.com/innarticle/annuity-sales-hit-record-126-3b-as-rila-sales-top-25b" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Life &amp; Annuities" data-lens="Market Economics" data-geo="India"
+                 data-search="india&#x27;s life insurers grow new business premium 26% in october 2026 industry new business premium rose about 26.2% year on year to roughly rs 42,914 crore in october, accelerating from about 21% growth in september. life new business premium the hans india">
+          <div class="card-tags">
+            <span class="tag tag-topic">Life New Business Premium</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">India</span>
+          </div>
+          <div class="card-date">2026-11</div>
+          <h3 class="card-headline">India&#x27;s life insurers grow new business premium 26% in October 2026</h3>
+          <p class="card-summary">Industry new business premium rose about 26.2% year on year to roughly Rs 42,914 crore in October, accelerating from about 21% growth in September.</p>
+          <div class="card-footer">
+            <span class="card-source">The Hans India</span>
+            <a class="card-link" href="https://www.thehansindia.com/business/market-compass/indias-life-insurer-new-business-premium-rises-262-pc-in-october-1143581" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Life &amp; Annuities" data-lens="M&amp;A" data-geo="UK/Europe"
+                 data-search="chesnara agrees to buy metlife&#x27;s uk closed life book, its fourth deal in two years uk consolidator chesnara is acquiring metlife uk limited; variable annuity guarantee risk remains reinsured, and the deal follows a capital-intensive hsbc life purchase that lowered its solvency ratio earlier in 2026. closed-book consolidation insurance business uk">
+          <div class="card-tags">
+            <span class="tag tag-topic">Closed-Book Consolidation</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-11-08</div>
+          <h3 class="card-headline">Chesnara agrees to buy MetLife&#x27;s UK closed life book, its fourth deal in two years</h3>
+          <p class="card-summary">UK consolidator Chesnara is acquiring MetLife UK Limited; variable annuity guarantee risk remains reinsured, and the deal follows a capital-intensive HSBC Life purchase that lowered its solvency ratio earlier in 2026.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business UK</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/uk/news/mergers-acquisitions/chesnara-buys-metlifes-uk-closed-book-in-fourth-deal-in-two-years-596555.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-retirement" data-vertical-section="Retirement">
+      <div class="section-head">
+        <h2 class="section-title">Retirement</h2>
+        <span class="section-count">3 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Retirement" data-lens="M&amp;A" data-geo="United States"
+                 data-search="empower adds 2.4 million net participants in first nine months of 2026 empower reported roughly 13% participant growth through september, with about 800,000 added organically and the rest largely from its milliman acquisition, which brought around 940,000 defined benefit participants. recordkeeper growth 401(k) specialist">
+          <div class="card-tags">
+            <span class="tag tag-topic">Recordkeeper Growth</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-19</div>
+          <h3 class="card-headline">Empower adds 2.4 million net participants in first nine months of 2026</h3>
+          <p class="card-summary">Empower reported roughly 13% participant growth through September, with about 800,000 added organically and the rest largely from its Milliman acquisition, which brought around 940,000 defined benefit participants.</p>
+          <div class="card-footer">
+            <span class="card-source">401(k) Specialist</span>
+            <a class="card-link" href="https://401kspecialistmag.com/empower-reports-13-participant-growth-through-first-nine-months-of-2026/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Retirement" data-lens="Market Economics" data-geo="United States"
+                 data-search="aon moves its $7b pooled employer plan from voya to vanguard aon picked vanguard as recordkeeper and trustee for its pep, replacing voya, which had served since the plan&#x27;s 2021 launch, and plans to widen vanguard target-date and index options while citing lower participant costs. pooled employer plans plansponsor">
+          <div class="card-tags">
+            <span class="tag tag-topic">Pooled Employer Plans</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-10</div>
+          <h3 class="card-headline">Aon moves its $7B pooled employer plan from Voya to Vanguard</h3>
+          <p class="card-summary">Aon picked Vanguard as recordkeeper and trustee for its PEP, replacing Voya, which had served since the plan&#x27;s 2021 launch, and plans to widen Vanguard target-date and index options while citing lower participant costs.</p>
+          <div class="card-footer">
+            <span class="card-source">PLANSPONSOR</span>
+            <a class="card-link" href="https://www.plansponsor.com/vanguard-to-be-next-recordkeeper-for-7b-aon-pep/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Retirement" data-lens="Market Economics" data-geo="United States"
+                 data-search="pep adoption jumps as 401(k) participant count reaches 88.7 million, recordkeeping survey finds plansponsor&#x27;s 2026 recordkeeping survey counts about 10,800 employers in 401(k)/403(b) pooled employer plans, up from roughly 7,450 a year earlier, while total plan counts fell as peps absorb small plans. recordkeeping survey plansponsor">
+          <div class="card-tags">
+            <span class="tag tag-topic">Recordkeeping Survey</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026</div>
+          <h3 class="card-headline">PEP adoption jumps as 401(k) participant count reaches 88.7 million, recordkeeping survey finds</h3>
+          <p class="card-summary">PLANSPONSOR&#x27;s 2026 recordkeeping survey counts about 10,800 employers in 401(k)/403(b) pooled employer plans, up from roughly 7,450 a year earlier, while total plan counts fell as PEPs absorb small plans.</p>
+          <div class="card-footer">
+            <span class="card-source">PLANSPONSOR</span>
+            <a class="card-link" href="https://www.plansponsor.com/surveys/2026-recordkeeping-survey/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-investments" data-vertical-section="Investments">
+      <div class="section-head">
+        <h2 class="section-title">Investments</h2>
+        <span class="section-count">4 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Investments" data-lens="M&amp;A" data-geo="Global"
+                 data-search="nuveen closes schroders takeover, creating a $2.6 trillion manager nuveen completed its roughly £10 billion acquisition of schroders, which delisted from the lse; schroders will run as a separate unit for 12-18 months, with london as the combined group&#x27;s non-u.s. headquarters. asset manager consolidation nuveen">
+          <div class="card-tags">
+            <span class="tag tag-topic">Asset Manager Consolidation</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-10-01</div>
+          <h3 class="card-headline">Nuveen closes Schroders takeover, creating a $2.6 trillion manager</h3>
+          <p class="card-summary">Nuveen completed its roughly £10 billion acquisition of Schroders, which delisted from the LSE; Schroders will run as a separate unit for 12-18 months, with London as the combined group&#x27;s non-U.S. headquarters.</p>
+          <div class="card-footer">
+            <span class="card-source">Nuveen</span>
+            <a class="card-link" href="https://www.nuveen.com/global/insights/news/nuveen-completes-acquisition-of-schroders" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Investments" data-lens="M&amp;A" data-geo="UK/Europe"
+                 data-search="liontrust completes hawksmoor fund and mps purchase; waystone moves into private markets liontrust closed its deal for hawksmoor&#x27;s fund management and model portfolio business (about £1.9b in assets) for an initial £6m plus deferred payments, while waystone announced a tritonlake acquisition to build a private markets offering. fund manager deals wealthbriefing">
+          <div class="card-tags">
+            <span class="tag tag-topic">Fund Manager Deals</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-01</div>
+          <h3 class="card-headline">Liontrust completes Hawksmoor fund and MPS purchase; Waystone moves into private markets</h3>
+          <p class="card-summary">Liontrust closed its deal for Hawksmoor&#x27;s fund management and model portfolio business (about £1.9B in assets) for an initial £6M plus deferred payments, while Waystone announced a TritonLake acquisition to build a private markets offering.</p>
+          <div class="card-footer">
+            <span class="card-source">WealthBriefing</span>
+            <a class="card-link" href="https://www.wealthbriefing.com/html/article.php/deals-of-the-day%3A-the-latest-in-wealth-management-m%26a--waystone%2C-shackleton%2C-liontrust" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Investments" data-lens="M&amp;A" data-geo="APAC"
+                 data-search="alter domus completes purchase of australian trustee and custody firm msc group private-markets fund administrator alter domus closed its acquisition of msc group, an australia-based specialist trustee, custody and fund services provider, extending its apac asset servicing footprint. fund administration wealthbriefing asia">
+          <div class="card-tags">
+            <span class="tag tag-topic">Fund Administration</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">APAC</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Alter Domus completes purchase of Australian trustee and custody firm MSC Group</h3>
+          <p class="card-summary">Private-markets fund administrator Alter Domus closed its acquisition of MSC Group, an Australia-based specialist trustee, custody and fund services provider, extending its APAC asset servicing footprint.</p>
+          <div class="card-footer">
+            <span class="card-source">WealthBriefing Asia</span>
+            <a class="card-link" href="https://wealthbriefingasia.com/article.php/Deals-Of-The-Day%3A-The-Latest-In-Wealth-Management-M%26A-%E2%80%93-Alter-Domus%2C-MSC-Group?id=209530" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Investments" data-lens="M&amp;A" data-geo="UK/Europe"
+                 data-search="highvern buys luxembourg fund administrator and aifm pandoo fund and private capital services provider highvern completed its acquisition of pandoo, a luxembourg firm founded in 2009 offering fund administration, corporate services and third-party aifm services. fund administration wealthbriefing">
+          <div class="card-tags">
+            <span class="tag tag-topic">Fund Administration</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-04</div>
+          <h3 class="card-headline">Highvern buys Luxembourg fund administrator and AIFM PANDOO</h3>
+          <p class="card-summary">Fund and private capital services provider Highvern completed its acquisition of PANDOO, a Luxembourg firm founded in 2009 offering fund administration, corporate services and third-party AIFM services.</p>
+          <div class="card-footer">
+            <span class="card-source">WealthBriefing</span>
+            <a class="card-link" href="https://www.wealthbriefing.com/html/article.php/deals-of-the-day%3A-the-latest-in-wealth-management-m%26a--highvern%2C-pandoo--" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-wealth-management" data-vertical-section="Wealth Management">
+      <div class="section-head">
+        <h2 class="section-title">Wealth Management</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="composition wealth and savant extend ria deal streak in early december composition wealth closed two deals adding about $1b in client assets, while savant completed its 50th partnership, bringing it to roughly $55.8b in aum across 75 offices in 28 states. ria consolidation investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Consolidation</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12</div>
+          <h3 class="card-headline">Composition Wealth and Savant extend RIA deal streak in early December</h3>
+          <p class="card-summary">Composition Wealth closed two deals adding about $1B in client assets, while Savant completed its 50th partnership, bringing it to roughly $55.8B in AUM across 75 offices in 28 states.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/ria-deal-wave-rolls-on-as-composition-and-savant-ink-acquisitions/269248" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="Investments &amp; Funding" data-geo="United States"
+                 data-search="wealthcare, mather group and parkwoods announce new ria moves wealthcare advisory partners added two florida practices with about $450m in aum, the $17b mather group partnered with clarity capital management, and parkwoods took private equity backing from peloton capital management. ria consolidation investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Consolidation</span>
+            <span class="tag tag-lens">Investments &amp; Funding</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12</div>
+          <h3 class="card-headline">Wealthcare, Mather Group and Parkwoods announce new RIA moves</h3>
+          <p class="card-summary">Wealthcare Advisory Partners added two Florida practices with about $450M in AUM, the $17B Mather Group partnered with Clarity Capital Management, and Parkwoods took private equity backing from Peloton Capital Management.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/ria-deals-wealthcare-mather-group-and-parkwoods-announce-fresh-moves-as-consolidation-rolls-on/269322" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-property-casualty" data-vertical-section="Property &amp; Casualty">
+      <div class="section-head">
+        <h2 class="section-title">Property &amp; Casualty</h2>
+        <span class="section-count">6 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="Global"
+                 data-search="am best warns reinsurers have less room for error heading into 1/1 as property softens am best says global reinsurers approach the january 2027 renewals with record capital, but the cushion from favorable reserve development in property, specialty and workers&#x27; comp is shrinking as rates soften. reinsurance renewals reinsurance news">
+          <div class="card-tags">
+            <span class="tag tag-topic">Reinsurance Renewals</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-12</div>
+          <h3 class="card-headline">AM Best warns reinsurers have less room for error heading into 1/1 as property softens</h3>
+          <p class="card-summary">AM Best says global reinsurers approach the January 2027 renewals with record capital, but the cushion from favorable reserve development in property, specialty and workers&#x27; comp is shrinking as rates soften.</p>
+          <div class="card-footer">
+            <span class="card-source">Reinsurance News</span>
+            <a class="card-link" href="https://www.reinsurancene.ws/reinsurers-face-narrower-margin-for-error-ahead-of-1-1-as-property-softening-continues-am-bests-lagomarsino/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="Global"
+                 data-search="rbc sees property cat reinsurance rates falling 10-15% at 1/1 2027 rbc capital markets says companies it met expect double-digit property catastrophe price reductions at the january renewals, with limited risk that headline pricing deteriorates further. property cat pricing reinsurance news">
+          <div class="card-tags">
+            <span class="tag tag-topic">Property Cat Pricing</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-12-07</div>
+          <h3 class="card-headline">RBC sees property cat reinsurance rates falling 10-15% at 1/1 2027</h3>
+          <p class="card-summary">RBC Capital Markets says companies it met expect double-digit property catastrophe price reductions at the January renewals, with limited risk that headline pricing deteriorates further.</p>
+          <div class="card-footer">
+            <span class="card-source">Reinsurance News</span>
+            <a class="card-link" href="https://www.reinsurancene.ws/downside-risk-to-pc-reinsurance-rates-at-1-1-2027-rbc-capital-markets/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="UK/Europe"
+                 data-search="lloyd&#x27;s annual market briefing points to sharp first-half 2026 improvement lloyd&#x27;s december briefing describes 2025 as a difficult year for the market but says first-half 2026 results improved significantly. lloyd&#x27;s market lloyd&#x27;s">
+          <div class="card-tags">
+            <span class="tag tag-topic">Lloyd&#x27;s Market</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Lloyd&#x27;s annual market briefing points to sharp first-half 2026 improvement</h3>
+          <p class="card-summary">Lloyd&#x27;s December briefing describes 2025 as a difficult year for the market but says first-half 2026 results improved significantly.</p>
+          <div class="card-footer">
+            <span class="card-source">Lloyd&#x27;s</span>
+            <a class="card-link" href="https://www.lloyds.com/annual-market-briefing-2026.pdf" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="People &amp; Leadership" data-geo="UK/Europe"
+                 data-search="lloyd&#x27;s simplifies its corporate structure to sharpen competitiveness the corporation of lloyd&#x27;s announced an organizational simplification as part of its strategy to make the london market more competitive, following a governance overhaul earlier in the year. market structure lloyd&#x27;s">
+          <div class="card-tags">
+            <span class="tag tag-topic">Market Structure</span>
+            <span class="tag tag-lens">People &amp; Leadership</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-11-04</div>
+          <h3 class="card-headline">Lloyd&#x27;s simplifies its corporate structure to sharpen competitiveness</h3>
+          <p class="card-summary">The Corporation of Lloyd&#x27;s announced an organizational simplification as part of its strategy to make the London market more competitive, following a governance overhaul earlier in the year.</p>
+          <div class="card-footer">
+            <span class="card-source">Lloyd&#x27;s</span>
+            <a class="card-link" href="https://www.lloyds.com/insights/media-centre/press-releases/lloyds-simplifies-structure-as-part-of-strategy-to-increase-competitiveness" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="India"
+                 data-search="india general insurance premiums rise 10.5% in october, standalone health insurers up 21% gross direct premium for india&#x27;s non-life sector grew about 10.5% year on year to roughly rs 32,761 crore in october 2026, with standalone health insurers outpacing the market at about 21% growth. general insurance premiums kotak neo">
+          <div class="card-tags">
+            <span class="tag tag-topic">General Insurance Premiums</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">India</span>
+          </div>
+          <div class="card-date">2026-11</div>
+          <h3 class="card-headline">India general insurance premiums rise 10.5% in October, standalone health insurers up 21%</h3>
+          <p class="card-summary">Gross direct premium for India&#x27;s non-life sector grew about 10.5% year on year to roughly Rs 32,761 crore in October 2026, with standalone health insurers outpacing the market at about 21% growth.</p>
+          <div class="card-footer">
+            <span class="card-source">Kotak Neo</span>
+            <a class="card-link" href="https://www.kotakneo.com/news/sectors/general-insurance-premium-growth-october-2026/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="M&amp;A" data-geo="APAC"
+                 data-search="suncorp tells asx it is not in takeover talks with tokio marine responding to an asx price query, australia&#x27;s suncorp said it had received no offer and was not in discussions, after press reports that tokio marine was readying a bid; tokio marine has not commented. takeover speculation dealstreetasia">
+          <div class="card-tags">
+            <span class="tag tag-topic">Takeover Speculation</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">APAC</span>
+          </div>
+          <div class="card-date">2026-10-01</div>
+          <h3 class="card-headline">Suncorp tells ASX it is not in takeover talks with Tokio Marine</h3>
+          <p class="card-summary">Responding to an ASX price query, Australia&#x27;s Suncorp said it had received no offer and was not in discussions, after press reports that Tokio Marine was readying a bid; Tokio Marine has not commented.</p>
+          <div class="card-footer">
+            <span class="card-source">DealStreetAsia</span>
+            <a class="card-link" href="https://www.dealstreetasia.com/stories/australia-suncorp-tokio-marine-496928" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-brokers-mga-ga" data-vertical-section="Brokers &amp; MGA/GA">
+      <div class="section-head">
+        <h2 class="section-title">Brokers &amp; MGA/GA</h2>
+        <span class="section-count">4 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="aon closes $17b usi acquisition to build u.s. middle-market platform aon completed its purchase of usi from kkr; usi will operate as &#x27;usi, an aon company,&#x27; former usi ceo mike sicard leads aon&#x27;s middle-market business, and aon targets about $395m in run-rate synergies by 2029. mega broker deal business insurance">
+          <div class="card-tags">
+            <span class="tag tag-topic">Mega Broker Deal</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-16</div>
+          <h3 class="card-headline">Aon closes $17B USI acquisition to build U.S. middle-market platform</h3>
+          <p class="card-summary">Aon completed its purchase of USI from KKR; USI will operate as &#x27;USI, an Aon company,&#x27; former USI CEO Mike Sicard leads Aon&#x27;s middle-market business, and Aon targets about $395M in run-rate synergies by 2029.</p>
+          <div class="card-footer">
+            <span class="card-source">Business Insurance</span>
+            <a class="card-link" href="https://www.businessinsurance.com/aon-completes-17-billion-usi-acquisition/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="UK/Europe"
+                 data-search="uk broker deal count rebounds in november as private equity buyers return marshberry data show uk intermediary transactions picked up in november with renewed private equity participation, after a year of unusually subdued broker m&amp;a. broker m&amp;a volumes insurance business uk">
+          <div class="card-tags">
+            <span class="tag tag-topic">Broker M&amp;A Volumes</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12</div>
+          <h3 class="card-headline">UK broker deal count rebounds in November as private equity buyers return</h3>
+          <p class="card-summary">MarshBerry data show UK intermediary transactions picked up in November with renewed private equity participation, after a year of unusually subdued broker M&amp;A.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business UK</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/uk/news/mergers-acquisitions/uk-broker-deals-rebound-in-november-as-private-equity-returns-marshberry-600017.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="confie acquires insurance agency arm of texas credit union tdecu acquisition-driven distributor confie bought the insurance operations of tdecu, one of texas&#x27; largest credit unions, for undisclosed terms, amid a broader slowdown in u.s. agency deal counts. agency acquisitions insurance business us">
+          <div class="card-tags">
+            <span class="tag tag-topic">Agency Acquisitions</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-05</div>
+          <h3 class="card-headline">Confie acquires insurance agency arm of Texas credit union TDECU</h3>
+          <p class="card-summary">Acquisition-driven distributor Confie bought the insurance operations of TDECU, one of Texas&#x27; largest credit unions, for undisclosed terms, amid a broader slowdown in U.S. agency deal counts.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business US</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/us/news/breaking-news/confie-buys-texas-credit-unions-insurance-agency-596417.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="UK/Europe"
+                 data-search="optio and taurus make european acquisitions in specialty growth push two uk-linked specialty underwriting groups, optio and taurus, announced deals to expand into continental europe. specialty mga expansion insurance business uk">
+          <div class="card-tags">
+            <span class="tag tag-topic">Specialty MGA Expansion</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-11-10</div>
+          <h3 class="card-headline">Optio and Taurus make European acquisitions in specialty growth push</h3>
+          <p class="card-summary">Two UK-linked specialty underwriting groups, Optio and Taurus, announced deals to expand into continental Europe.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business UK</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/uk/news/mergers-acquisitions/optio-and-taurus-buy-into-europe-in-specialty-expansion-push-596761.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-tpa" data-vertical-section="TPA">
+      <div class="section-head">
+        <h2 class="section-title">TPA</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="TPA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="cognizant completes illumifin deal, taking on 2.5 million insurance policies cognizant closed its acquisition of tpa and admin-tech provider illumifin, adding about 1.5 million long-term care and 1 million life, annuity and supplemental health policies plus roughly 2,900 staff in the u.s. and india. policy administration sightsin plus">
+          <div class="card-tags">
+            <span class="tag tag-topic">Policy Administration</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Cognizant completes illumifin deal, taking on 2.5 million insurance policies</h3>
+          <p class="card-summary">Cognizant closed its acquisition of TPA and admin-tech provider illumifin, adding about 1.5 million long-term care and 1 million life, annuity and supplemental health policies plus roughly 2,900 staff in the U.S. and India.</p>
+          <div class="card-footer">
+            <span class="card-source">SightsIn Plus</span>
+            <a class="card-link" href="https://www.sightsinplus.com/news/industry-news/cognizant-acquires-illumifin-adds-2900-employees/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="TPA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="vanguard claims buys missouri tpa gibson &amp; associates vanguard claims acquired springfield, missouri-based gibson &amp; associates, a tpa with a 25-year history serving lloyd&#x27;s and domestic markets; the deal closed october 30 on undisclosed terms. claims tpa roll-up coverager">
+          <div class="card-tags">
+            <span class="tag tag-topic">Claims TPA Roll-up</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11</div>
+          <h3 class="card-headline">Vanguard Claims buys Missouri TPA Gibson &amp; Associates</h3>
+          <p class="card-summary">Vanguard Claims acquired Springfield, Missouri-based Gibson &amp; Associates, a TPA with a 25-year history serving Lloyd&#x27;s and domestic markets; the deal closed October 30 on undisclosed terms.</p>
+          <div class="card-footer">
+            <span class="card-source">Coverager</span>
+            <a class="card-link" href="https://coverager.com/?p=255273" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-fintech" data-vertical-section="FinTech">
+      <div class="section-head">
+        <h2 class="section-title">FinTech</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="FinTech" data-lens="M&amp;A" data-geo="APAC"
+                 data-search="igloo acquires democrance to expand embedded insurance in the gulf singapore-based igloo is buying democrance, combining distribution with ai-driven mid- and back-office tooling for retail and commercial insurance and targeting a mena commercial insurance saas opportunity it sizes at $450m. embedded insurance fintech global">
+          <div class="card-tags">
+            <span class="tag tag-topic">Embedded Insurance</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">APAC</span>
+          </div>
+          <div class="card-date">2026-11-30</div>
+          <h3 class="card-headline">Igloo acquires Democrance to expand embedded insurance in the Gulf</h3>
+          <p class="card-summary">Singapore-based Igloo is buying Democrance, combining distribution with AI-driven mid- and back-office tooling for retail and commercial insurance and targeting a MENA commercial insurance SaaS opportunity it sizes at $450M.</p>
+          <div class="card-footer">
+            <span class="card-source">FinTech Global</span>
+            <a class="card-link" href="https://fintech.global/2026/11/30/igloo-buys-democrance-to-unlock-gulf-embedded-insurance/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="FinTech" data-lens="M&amp;A" data-geo="United States"
+                 data-search="franklin madison buys insurtech bindable to scale its distribution platform affinity and embedded insurance distributor franklin madison acquired bindable, an embedded insurance technology platform, to broaden its digital distribution capabilities. digital distribution dealroom">
+          <div class="card-tags">
+            <span class="tag tag-topic">Digital Distribution</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-10-28</div>
+          <h3 class="card-headline">Franklin Madison buys insurtech Bindable to scale its distribution platform</h3>
+          <p class="card-summary">Affinity and embedded insurance distributor Franklin Madison acquired Bindable, an embedded insurance technology platform, to broaden its digital distribution capabilities.</p>
+          <div class="card-footer">
+            <span class="card-source">Dealroom</span>
+            <a class="card-link" href="https://dealroom.co/news/167657-franklin-madison-buys-insurtech-bindable-to-scale-its-distribution-platf/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-brokertech" data-vertical-section="BrokerTech">
+      <div class="section-head">
+        <h2 class="section-title">BrokerTech</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="BrokerTech" data-lens="Technology &amp; AI" data-geo="United States"
+                 data-search="applied systems acquires tailwind to automate carrier document intake for brokers applied bought tailwind, which retrieves carrier portal documents and normalizes policy data, and will fold the technology into its epic and conductor ai platform to cut manual data entry for agencies. agency management ai insurance business us">
+          <div class="card-tags">
+            <span class="tag tag-topic">Agency Management AI</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-24</div>
+          <h3 class="card-headline">Applied Systems acquires Tailwind to automate carrier document intake for brokers</h3>
+          <p class="card-summary">Applied bought Tailwind, which retrieves carrier portal documents and normalizes policy data, and will fold the technology into its Epic and Conductor AI platform to cut manual data entry for agencies.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business US</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/us/news/mergers-acquisitions/applied-systems-acquires-tailwind-to-cut-broker-data-entry-598745.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-insurtech" data-vertical-section="Insurtech">
+      <div class="section-head">
+        <h2 class="section-title">Insurtech</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Insurtech" data-lens="Investments &amp; Funding" data-geo="United States"
+                 data-search="kalepa raises $75m series b at $470m valuation for insurance ai updata partners led the round in the new york underwriting-ai firm, which plans to broaden its product suite, enter new markets and double headcount in 2027; total funding now stands at about $91m. ai underwriting fintech global">
+          <div class="card-tags">
+            <span class="tag tag-topic">AI Underwriting</span>
+            <span class="tag tag-lens">Investments &amp; Funding</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-06</div>
+          <h3 class="card-headline">Kalepa raises $75M Series B at $470M valuation for insurance AI</h3>
+          <p class="card-summary">Updata Partners led the round in the New York underwriting-AI firm, which plans to broaden its product suite, enter new markets and double headcount in 2027; total funding now stands at about $91M.</p>
+          <div class="card-footer">
+            <span class="card-source">FinTech Global</span>
+            <a class="card-link" href="https://fintech.global/2026/11/06/kalepa-raises-75m-to-scale-ai-across-insurance/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-health-insurance-payer" data-vertical-section="Health Insurance / Payer">
+      <div class="section-head">
+        <h2 class="section-title">Health Insurance / Payer</h2>
+        <span class="section-count">3 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="kff flags higher 2027 aca premiums and narrower subsidy eligibility kff&#x27;s open enrollment preview notes average marketplace prices are projected to rise about 13% for 2027, while premium tax credits and cost-sharing help are now restricted for several groups, including some lawfully present immigrants. aca open enrollment kff">
+          <div class="card-tags">
+            <span class="tag tag-topic">ACA Open Enrollment</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11</div>
+          <h3 class="card-headline">KFF flags higher 2027 ACA premiums and narrower subsidy eligibility</h3>
+          <p class="card-summary">KFF&#x27;s open enrollment preview notes average marketplace prices are projected to rise about 13% for 2027, while premium tax credits and cost-sharing help are now restricted for several groups, including some lawfully present immigrants.</p>
+          <div class="card-footer">
+            <span class="card-source">KFF</span>
+            <a class="card-link" href="https://kff.org/affordable-care-act/9-things-to-watch-for-the-2027-aca-open-enrollment-period/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Market Economics" data-geo="United States"
+                 data-search="insurers redraw aca markets for 2027, with centene expanding its footprint health plans are reshaping exchange participation for 2027; centene&#x27;s ambetter is entering 55 more counties and broadening chronic-condition coverage even as others pull back. aca market footprint healthcare finance news">
+          <div class="card-tags">
+            <span class="tag tag-topic">ACA Market Footprint</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-10</div>
+          <h3 class="card-headline">Insurers redraw ACA markets for 2027, with Centene expanding its footprint</h3>
+          <p class="card-summary">Health plans are reshaping exchange participation for 2027; Centene&#x27;s Ambetter is entering 55 more counties and broadening chronic-condition coverage even as others pull back.</p>
+          <div class="card-footer">
+            <span class="card-source">Healthcare Finance News</span>
+            <a class="card-link" href="https://www.healthcarefinancenews.com/news/health-plans-expand-aca-offerings-insurers-redraw-2027-markets" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="regulators move to implement 2026 pbm compensation and disclosure reforms a mintz policy update notes cms sought input on implementing the new law&#x27;s pbm compensation and data rules and the labor department proposed a pbm fee-disclosure rule for employer plans. pbm reform mintz">
+          <div class="card-tags">
+            <span class="tag tag-topic">PBM Reform</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-10-01</div>
+          <h3 class="card-headline">Regulators move to implement 2026 PBM compensation and disclosure reforms</h3>
+          <p class="card-summary">A Mintz policy update notes CMS sought input on implementing the new law&#x27;s PBM compensation and data rules and the Labor Department proposed a PBM fee-disclosure rule for employer plans.</p>
+          <div class="card-footer">
+            <span class="card-source">Mintz</span>
+            <a class="card-link" href="https://www.mintz.com/insights-center/viewpoints/2026-10-01-pbm-policy-and-legislative-update-fall-2026" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <section class="vertical-section" id="v-healthcare-provider-clinical" data-vertical-section="Healthcare / Provider &amp; Clinical">
+      <div class="section-head">
+        <h2 class="section-title">Healthcare / Provider &amp; Clinical</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="Technology &amp; AI" data-geo="United States"
+                 data-search="health systems keep signing enterprise-wide ai deals in 2026 becker&#x27;s running tally of 2026 enterprise ai agreements includes mount sinai&#x27;s system-wide openevidence deal across seven hospitals and advocate health&#x27;s clinical trial matching pact with lind. enterprise ai becker&#x27;s hospital review">
+          <div class="card-tags">
+            <span class="tag tag-topic">Enterprise AI</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11</div>
+          <h3 class="card-headline">Health systems keep signing enterprise-wide AI deals in 2026</h3>
+          <p class="card-summary">Becker&#x27;s running tally of 2026 enterprise AI agreements includes Mount Sinai&#x27;s system-wide OpenEvidence deal across seven hospitals and Advocate Health&#x27;s clinical trial matching pact with Lind.</p>
+          <div class="card-footer">
+            <span class="card-source">Becker&#x27;s Hospital Review</span>
+            <a class="card-link" href="https://beckershospitalreview.com/healthcare-information-technology/ai/15-health-systems-that-have-signed-enterprise-ai-deals-in-2026" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="M&amp;A" data-geo="United States"
+                 data-search="hackensack meridian health signs deal to acquire hunterdon health new jersey&#x27;s hackensack meridian reached a definitive agreement to add hunterdon health and pledged about $230m in facility and service upgrades. hospital m&amp;a chief healthcare executive">
+          <div class="card-tags">
+            <span class="tag tag-topic">Hospital M&amp;A</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-10-21</div>
+          <h3 class="card-headline">Hackensack Meridian Health signs deal to acquire Hunterdon Health</h3>
+          <p class="card-summary">New Jersey&#x27;s Hackensack Meridian reached a definitive agreement to add Hunterdon Health and pledged about $230M in facility and service upgrades.</p>
+          <div class="card-footer">
+            <span class="card-source">Chief Healthcare Executive</span>
+            <a class="card-link" href="https://www.chiefhealthcareexecutive.com/view/hackensack-meridian-health-moves-to-add-new-jersey-hospital" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <div class="no-results" id="noResults">No stories match the current filters.</div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><strong>Disclaimer:</strong> This dashboard is AI-compiled from public web search results across insurance, healthcare, and wealth management sources. Headlines and summaries are paraphrased for this internal briefing. Verify details against the original source before citing externally &mdash; use the &ldquo;Read article&rdquo; link on each card.</p>
+    <p>Historical coverage lives in <code>cockpit-data/story-log.csv</code> in this repository, with a rolling last-30-day export at <code>cockpit-data/story-log-last30days.xlsx</code>.</p>
+  </div>
+</footer>
+
+<script>
+  const state = { vertical: 'All', lens: 'All', geo: 'All', search: '' };
+
+  function applyFilters() {
+    const cards = document.querySelectorAll('.card');
+    let anyVisible = false;
+    const sectionCounts = {};
+
+    cards.forEach(card => {
+      const v = card.dataset.vertical, l = card.dataset.lens, g = card.dataset.geo, s = card.dataset.search;
+      const matchV = state.vertical === 'All' || v === state.vertical;
+      const matchL = state.lens === 'All' || l === state.lens;
+      const matchG = state.geo === 'All' || g === state.geo;
+      const matchS = state.search === '' || s.includes(state.search);
+      const visible = matchV && matchL && matchG && matchS;
+      card.style.display = visible ? '' : 'none';
+      if (visible) {
+        anyVisible = true;
+        sectionCounts[v] = (sectionCounts[v] || 0) + 1;
+      }
+    });
+
+    document.querySelectorAll('.vertical-section').forEach(sec => {
+      const v = sec.dataset.verticalSection;
+      const count = sectionCounts[v] || 0;
+      sec.style.display = count > 0 ? '' : 'none';
+      const countEl = sec.querySelector('.section-count');
+      if (countEl) countEl.textContent = count + (count === 1 ? ' story' : ' stories');
+    });
+
+    document.getElementById('noResults').classList.toggle('show', !anyVisible);
+  }
+
+  document.querySelectorAll('#verticalChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#verticalChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.vertical = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  document.querySelectorAll('#lensChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lensChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.lens = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  document.getElementById('geoSelect').addEventListener('change', e => {
+    state.geo = e.target.value;
+    applyFilters();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.search = e.target.value.trim().toLowerCase();
+    applyFilters();
+  });
+</script>
+</body>
+</html>
