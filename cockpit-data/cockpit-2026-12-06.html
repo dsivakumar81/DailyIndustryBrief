@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industry Intelligence Cockpit — Edition #10</title>
+<style>
+  :root {
+    --navy:#00294D; --navy-mid:#004B87; --navy-lt:#0067B1; --accent:#005EB8; --accent-br:#0078D4;
+    --white:#FFFFFF; --surf:#F7F8FA; --surf2:#EEF1F5; --surf3:#E2E7EE; --bdr:#D0D7E0; --bdr-mid:#B0BBCA;
+    --tx1:#00294D; --tx2:#1A2E40; --tx3:#4A5E72; --tx4:#7A8FA3; --txd:#A8B8C8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--surf); color: var(--tx2);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--navy); margin: 0; }
+  a { color: var(--accent); }
+
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    color: var(--white); padding: 40px 32px 28px;
+  }
+  .header-inner { max-width: 1280px; margin: 0 auto; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .header-title { font-size: 2.1rem; color: var(--white); letter-spacing: 0.01em; }
+  .header-meta { font-size: 0.9rem; color: var(--txd); margin-top: 6px; font-family: Inter, sans-serif; }
+  .edition-badge {
+    font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 16px; border-radius: 20px; color: var(--white); white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .archive-select {
+    font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: var(--white);
+    padding: 8px 14px; border-radius: 20px; cursor: pointer; appearance: none; -webkit-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23FFFFFF' d='M6 8 0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 10px;
+  }
+  .archive-select:hover { border-color: rgba(255,255,255,0.5); }
+  .archive-select option { color: var(--tx1); background: var(--white); }
+  .stat-pills { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+    padding: 10px 18px; min-width: 110px;
+  }
+  .stat-pill .num { font-family: Georgia, serif; font-size: 1.5rem; color: var(--white); display: block; line-height: 1.1; }
+  .stat-pill .lbl { font-size: 0.72rem; color: var(--txd); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .controls {
+    position: sticky; top: 0; z-index: 50; background: var(--white); border-bottom: 1px solid var(--bdr);
+    padding: 14px 32px; box-shadow: 0 2px 8px rgba(0,41,77,0.06);
+  }
+  .controls-inner { max-width: 1280px; margin: 0 auto; }
+  .search-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .search-input {
+    flex: 1; padding: 10px 16px; border: 1px solid var(--bdr-mid); border-radius: 8px; font-size: 0.95rem;
+    font-family: Inter, sans-serif; color: var(--tx1); background: var(--surf);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); background: var(--white); }
+  .geo-select {
+    padding: 10px 14px; border: 1px solid var(--bdr-mid); border-radius: 8px; font-family: Inter, sans-serif;
+    font-size: 0.9rem; color: var(--tx1); background: var(--white); cursor: pointer;
+  }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip {
+    font-family: Inter, sans-serif; font-size: 0.82rem; padding: 6px 14px; border-radius: 16px;
+    border: 1px solid var(--bdr-mid); background: var(--white); color: var(--tx3); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--white); }
+
+  .toc {
+    max-width: 1280px; margin: 0 auto; padding: 18px 32px 0; display: flex; gap: 8px 18px; flex-wrap: wrap;
+  }
+  .toc-link {
+    font-size: 0.82rem; color: var(--tx3); text-decoration: none; border-bottom: 1px dotted var(--bdr-mid);
+    padding-bottom: 2px;
+  }
+  .toc-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  .main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 60px; }
+
+  .section-head {
+    display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--navy); padding-bottom: 8px;
+    margin: 40px 0 20px;
+  }
+  .vertical-section:first-of-type .section-head { margin-top: 8px; }
+  .section-title { font-size: 1.5rem; }
+  .section-count { font-size: 0.82rem; color: var(--tx4); font-family: Inter, sans-serif; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--white); border: 1px solid var(--bdr); border-radius: 10px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 6px 18px rgba(0,41,77,0.1); transform: translateY(-2px); }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-family: Inter, sans-serif; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 3px 9px; border-radius: 4px;
+  }
+  .tag-topic { background: var(--surf3); color: var(--navy); }
+  .tag-lens { background: var(--navy); color: var(--white); }
+  .tag-geo { background: var(--white); color: var(--tx3); border: 1px solid var(--bdr-mid); }
+  .card-date { font-size: 0.75rem; color: var(--tx4); font-family: Inter, sans-serif; }
+  .card-headline { font-size: 1.08rem; line-height: 1.35; color: var(--tx1); }
+  .card-summary { font-size: 0.88rem; line-height: 1.5; color: var(--tx3); margin: 0; flex: 1; }
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center; padding-top: 8px;
+    border-top: 1px solid var(--surf2); font-family: Inter, sans-serif;
+  }
+  .card-source { font-size: 0.78rem; color: var(--tx4); font-weight: 600; }
+  .card-link { font-size: 0.82rem; font-weight: 600; text-decoration: none; color: var(--accent); }
+  .card-link:hover { color: var(--accent-br); }
+
+  .no-results { display: none; text-align: center; padding: 60px 20px; color: var(--tx4); font-family: Inter, sans-serif; }
+  .no-results.show { display: block; }
+
+  .footer {
+    background: var(--navy); color: var(--txd); padding: 32px; font-family: Inter, sans-serif; font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .footer-inner { max-width: 1280px; margin: 0 auto; }
+  .footer a { color: var(--white); }
+
+  @media (max-width: 640px) {
+    .header { padding: 28px 18px 20px; }
+    .header-title { font-size: 1.5rem; }
+    .controls { padding: 12px 18px; }
+    .main { padding: 20px 18px 40px; }
+    .toc { padding: 14px 18px 0; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <h1 class="header-title">Industry Intelligence Cockpit</h1>
+        <div class="header-meta">December 6, 2026 &middot; Cross-sector intelligence for insurance, healthcare &amp; wealth management</div>
+      </div>
+      <div class="header-actions">
+        <select id="archiveSelect" class="archive-select" onchange="if (this.value) window.location.href = this.value;">
+          <option value="">Archive</option>
+          <!--ARCHIVE_OPTIONS-->
+        </select>
+        <div class="edition-badge">Edition #10</div>
+      </div>
+    </div>
+    <div class="stat-pills">
+      <div class="stat-pill"><span class="num">9</span><span class="lbl">Verticals</span></div>
+      <div class="stat-pill"><span class="num">6</span><span class="lbl">Lenses</span></div>
+      <div class="stat-pill"><span class="num">4</span><span class="lbl">Geographies</span></div>
+      <div class="stat-pill"><span class="num">18</span><span class="lbl">Stories Today</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search headlines, summaries, topics&hellip;">
+      <select id="geoSelect" class="geo-select">
+        <option value="All">All Geographies</option>
+        <option value="United States">United States</option><option value="India">India</option><option value="UK/Europe">UK/Europe</option><option value="APAC">APAC</option><option value="Global">Global</option>
+      </select>
+    </div>
+    <div class="chip-row" id="verticalChips">
+      <button class="chip active" data-filter-type="vertical" data-value="All">All Verticals</button>
+      <button class="chip" data-filter-type="vertical" data-value="Life &amp; Annuities">Life &amp; Annuities</button><button class="chip" data-filter-type="vertical" data-value="Retirement">Retirement</button><button class="chip" data-filter-type="vertical" data-value="Investments">Investments</button><button class="chip" data-filter-type="vertical" data-value="Wealth Management">Wealth Management</button><button class="chip" data-filter-type="vertical" data-value="Property &amp; Casualty">Property &amp; Casualty</button><button class="chip" data-filter-type="vertical" data-value="Brokers &amp; MGA/GA">Brokers &amp; MGA/GA</button><button class="chip" data-filter-type="vertical" data-value="TPA">TPA</button><button class="chip" data-filter-type="vertical" data-value="FinTech">FinTech</button><button class="chip" data-filter-type="vertical" data-value="BrokerTech">BrokerTech</button><button class="chip" data-filter-type="vertical" data-value="Insurtech">Insurtech</button><button class="chip" data-filter-type="vertical" data-value="Health Insurance / Payer">Health Insurance / Payer</button><button class="chip" data-filter-type="vertical" data-value="Healthcare / Provider &amp; Clinical">Healthcare / Provider &amp; Clinical</button>
+    </div>
+    <div class="chip-row" id="lensChips">
+      <button class="chip chip-lens active" data-filter-type="lens" data-value="All">All Lenses</button>
+      <button class="chip chip-lens" data-filter-type="lens" data-value="M&amp;A">M&amp;A</button><button class="chip chip-lens" data-filter-type="lens" data-value="Investments &amp; Funding">Investments &amp; Funding</button><button class="chip chip-lens" data-filter-type="lens" data-value="Technology &amp; AI">Technology &amp; AI</button><button class="chip chip-lens" data-filter-type="lens" data-value="Market Economics">Market Economics</button><button class="chip chip-lens" data-filter-type="lens" data-value="Regulatory &amp; Policy">Regulatory &amp; Policy</button><button class="chip chip-lens" data-filter-type="lens" data-value="People &amp; Leadership">People &amp; Leadership</button>
+    </div>
+  </div>
+</div>
+
+<nav class="toc"><a href="#v-retirement" class="toc-link">Retirement</a><a href="#v-investments" class="toc-link">Investments</a><a href="#v-wealth-management" class="toc-link">Wealth Management</a><a href="#v-property-casualty" class="toc-link">Property &amp; Casualty</a><a href="#v-fintech" class="toc-link">FinTech</a><a href="#v-brokertech" class="toc-link">BrokerTech</a><a href="#v-insurtech" class="toc-link">Insurtech</a><a href="#v-health-insurance-payer" class="toc-link">Health Insurance / Payer</a><a href="#v-healthcare-provider-clinical" class="toc-link">Healthcare / Provider &amp; Clinical</a></nav>
+
+<main class="main" id="main">
+
+    <section class="vertical-section" id="v-retirement" data-vertical-section="Retirement">
+      <div class="section-head">
+        <h2 class="section-title">Retirement</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Retirement" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="proposed dol rule would give 401(k) sponsors more deference on fund selection a labor department proposal would shield employers that follow a documented prudent process when picking plan investments, giving them significant deference if participants later challenge those choices; critics warn it could weaken worker protections. fiduciary rule aol">
+          <div class="card-tags">
+            <span class="tag tag-topic">Fiduciary rule</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Proposed DOL rule would give 401(k) sponsors more deference on fund selection</h3>
+          <p class="card-summary">A Labor Department proposal would shield employers that follow a documented prudent process when picking plan investments, giving them significant deference if participants later challenge those choices; critics warn it could weaken worker protections.</p>
+          <div class="card-footer">
+            <span class="card-source">AOL</span>
+            <a class="card-link" href="https://www.aol.com/articles/trumps-proposed-401-k-rule-103000000.html" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Retirement" data-lens="Market Economics" data-geo="United States"
+                 data-search="401(k) hardship withdrawals rise for a third straight year as living costs bite plan sponsor council of america survey data show 3.4% of participants took hardship withdrawals in 2025, more than double the 2022 rate, a trend commentators link to affordability pressure on household budgets. hardship withdrawals news usa today">
+          <div class="card-tags">
+            <span class="tag tag-topic">Hardship withdrawals</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-04</div>
+          <h3 class="card-headline">401(k) hardship withdrawals rise for a third straight year as living costs bite</h3>
+          <p class="card-summary">Plan Sponsor Council of America survey data show 3.4% of participants took hardship withdrawals in 2025, more than double the 2022 rate, a trend commentators link to affordability pressure on household budgets.</p>
+          <div class="card-footer">
+            <span class="card-source">News USA Today</span>
+            <a class="card-link" href="https://news-usa.today/americans-tap-401ks-at-highest-rate-since-2022-as-costs-squeeze-budgets" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-investments" data-vertical-section="Investments">
+      <div class="section-head">
+        <h2 class="section-title">Investments</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Investments" data-lens="People &amp; Leadership" data-geo="United States"
+                 data-search="vanguard taps fixed income chief sara devereux as next cio vanguard said sara devereux will succeed greg davis as chief investment officer on january 1, 2027, overseeing about 850 investment professionals; paul jakubowski is set to take over as global head of fixed income. cio succession vanguard">
+          <div class="card-tags">
+            <span class="tag tag-topic">CIO succession</span>
+            <span class="tag tag-lens">People &amp; Leadership</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">Vanguard taps fixed income chief Sara Devereux as next CIO</h3>
+          <p class="card-summary">Vanguard said Sara Devereux will succeed Greg Davis as chief investment officer on January 1, 2027, overseeing about 850 investment professionals; Paul Jakubowski is set to take over as global head of fixed income.</p>
+          <div class="card-footer">
+            <span class="card-source">Vanguard</span>
+            <a class="card-link" href="https://corporate.vanguard.com/content/corporatesite/us/en/corp/who-we-are/pressroom/press-release-vanguard-names-sara-devereux-cio-120326.html" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Investments" data-lens="Regulatory &amp; Policy" data-geo="APAC"
+                 data-search="rba papers flag private credit contagion risk, citing pe-owned life insurers internal reserve bank of australia documents obtained by the abc show officials worry stress in private credit could spread through the financial system, noting that life insurers, especially private-equity-owned ones, have lifted their exposure. private credit risk abc news (australia)">
+          <div class="card-tags">
+            <span class="tag tag-topic">Private credit risk</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">APAC</span>
+          </div>
+          <div class="card-date">2026-12-06</div>
+          <h3 class="card-headline">RBA papers flag private credit contagion risk, citing PE-owned life insurers</h3>
+          <p class="card-summary">Internal Reserve Bank of Australia documents obtained by the ABC show officials worry stress in private credit could spread through the financial system, noting that life insurers, especially private-equity-owned ones, have lifted their exposure.</p>
+          <div class="card-footer">
+            <span class="card-source">ABC News (Australia)</span>
+            <a class="card-link" href="https://abc.net.au/news/2026-12-06/documents-show-risk-to-economy-of-private-credit/107461292" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-wealth-management" data-vertical-section="Wealth Management">
+      <div class="section-head">
+        <h2 class="section-title">Wealth Management</h2>
+        <span class="section-count">3 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Wealth Management" data-lens="Market Economics" data-geo="United States"
+                 data-search="schwab imposes 105-bp fees and margin caps on long-short ria accounts riabiz reports schwab is charging advisers&#x27; long-short strategy accounts a 105-basis-point fee and capping client margin, a move the outlet reads as a capacity constraint that rival custodians such as goldman sachs and interactive brokers may exploit. custody pricing riabiz">
+          <div class="card-tags">
+            <span class="tag tag-topic">Custody pricing</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Schwab imposes 105-bp fees and margin caps on long-short RIA accounts</h3>
+          <p class="card-summary">RIABiz reports Schwab is charging advisers&#x27; long-short strategy accounts a 105-basis-point fee and capping client margin, a move the outlet reads as a capacity constraint that rival custodians such as Goldman Sachs and Interactive Brokers may exploit.</p>
+          <div class="card-footer">
+            <span class="card-source">RIABiz</span>
+            <a class="card-link" href="https://riabiz.com/a/2026/12/2/schwab-pumps-brakes-again-by-hitting-long-short-ria-accounts-with-105-bps-fees-and-client-margin-caps-betraying-a-capacity-weakness-that-goldman-sachs-ikbr-and-other-emerging-custodians-are-racing-to-exploit" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="mercer advisors brings tax firm foresight in-house in northeast expansion mercer advisors acquired pennsylvania tax and accounting firm foresight, adding 14 tax professionals as integrated tax planning becomes a bigger driver of wealth management deal-making. tax planning investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">Tax planning</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">Mercer Advisors brings tax firm Foresight in-house in Northeast expansion</h3>
+          <p class="card-summary">Mercer Advisors acquired Pennsylvania tax and accounting firm Foresight, adding 14 tax professionals as integrated tax planning becomes a bigger driver of wealth management deal-making.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/mercer-advisors-buys-pennsylvania-tax-firm-foresight-in-northeast-push/269309" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="sammons-backed wealthcare adds $450m via two practices in the villages, florida wealthcare advisory partners, part of sammons financial group&#x27;s criterion wealth unit, acquired bucket list wealth management and partnered with senior financial security, adding about $450 million in assets and eight staff. ria consolidation investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA consolidation</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-04</div>
+          <h3 class="card-headline">Sammons-backed Wealthcare adds $450M via two practices in The Villages, Florida</h3>
+          <p class="card-summary">Wealthcare Advisory Partners, part of Sammons Financial Group&#x27;s Criterion wealth unit, acquired Bucket List Wealth Management and partnered with Senior Financial Security, adding about $450 million in assets and eight staff.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/ria-deals-wealthcare-mather-group-and-parkwoods-announce-fresh-moves-as-consolidation-rolls-on/269322" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-property-casualty" data-vertical-section="Property &amp; Casualty">
+      <div class="section-head">
+        <h2 class="section-title">Property &amp; Casualty</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="Global"
+                 data-search="am best: record reinsurer capital, but less room for error as property rates slide into 1/1 am best&#x27;s lagomarsino says global non-life reinsurers head into the january 1, 2027 renewals with record capital and sound terms, yet continued property softening and strained u.s. casualty leave a narrower margin for error. 1/1 renewals reinsurance news">
+          <div class="card-tags">
+            <span class="tag tag-topic">1/1 renewals</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-12-04</div>
+          <h3 class="card-headline">AM Best: record reinsurer capital, but less room for error as property rates slide into 1/1</h3>
+          <p class="card-summary">AM Best&#x27;s Lagomarsino says global non-life reinsurers head into the January 1, 2027 renewals with record capital and sound terms, yet continued property softening and strained U.S. casualty leave a narrower margin for error.</p>
+          <div class="card-footer">
+            <span class="card-source">Reinsurance News</span>
+            <a class="card-link" href="https://www.reinsurancene.ws/reinsurers-face-narrower-margin-for-error-ahead-of-1-1-as-property-softening-continues-am-bests-lagomarsino/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-fintech" data-vertical-section="FinTech">
+      <div class="section-head">
+        <h2 class="section-title">FinTech</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="FinTech" data-lens="Market Economics" data-geo="Global"
+                 data-search="south africa&#x27;s e-commerce boom drives embedded insurance partnerships hollard describes how online retail growth in south africa is pushing insurers to embed cover directly into partners&#x27; digital checkout and platform journeys, shifting distribution toward fintech-style integrations. embedded insurance bizcommunity">
+          <div class="card-tags">
+            <span class="tag tag-topic">Embedded insurance</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">South Africa&#x27;s e-commerce boom drives embedded insurance partnerships</h3>
+          <p class="card-summary">Hollard describes how online retail growth in South Africa is pushing insurers to embed cover directly into partners&#x27; digital checkout and platform journeys, shifting distribution toward fintech-style integrations.</p>
+          <div class="card-footer">
+            <span class="card-source">Bizcommunity</span>
+            <a class="card-link" href="https://bizcommunity.com/article/sa-e-commerce-boom-drives-demand-for-embedded-insurance-partnerships-184306a" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-brokertech" data-vertical-section="BrokerTech">
+      <div class="section-head">
+        <h2 class="section-title">BrokerTech</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="BrokerTech" data-lens="Technology &amp; AI" data-geo="United States"
+                 data-search="core54 debuts ai-native agency management platform with voice assistant core54 launched software that combines crm, policy management, omnichannel communications, commission tracking and an ai voice assistant called grace that answers inbound calls for insurance agencies and brokerages. agency management yahoo finance (access newswire)">
+          <div class="card-tags">
+            <span class="tag tag-topic">Agency management</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">CORE54 debuts AI-native agency management platform with voice assistant</h3>
+          <p class="card-summary">CORE54 launched software that combines CRM, policy management, omnichannel communications, commission tracking and an AI voice assistant called Grace that answers inbound calls for insurance agencies and brokerages.</p>
+          <div class="card-footer">
+            <span class="card-source">Yahoo Finance (ACCESS Newswire)</span>
+            <a class="card-link" href="https://finance.yahoo.com/technology/ai/articles/core54-launches-ai-software-insurance-092000333.html" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-insurtech" data-vertical-section="Insurtech">
+      <div class="section-head">
+        <h2 class="section-title">Insurtech</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Insurtech" data-lens="Investments &amp; Funding" data-geo="India"
+                 data-search="indian insurtech funding stays flat near us$120m for 2025, with distribution taking 69% a reinsurance asia report finds indian insurtech funding held at about us$120 million in 2025, roughly 82% below the 2021 peak, as investors favour profitable distribution models and deeper insurer partnerships. funding trends reinsurance asia">
+          <div class="card-tags">
+            <span class="tag tag-topic">Funding trends</span>
+            <span class="tag tag-lens">Investments &amp; Funding</span>
+            <span class="tag tag-geo">India</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Indian insurtech funding stays flat near US$120M for 2025, with distribution taking 69%</h3>
+          <p class="card-summary">A Reinsurance Asia report finds Indian insurtech funding held at about US$120 million in 2025, roughly 82% below the 2021 peak, as investors favour profitable distribution models and deeper insurer partnerships.</p>
+          <div class="card-footer">
+            <span class="card-source">Reinsurance Asia</span>
+            <a class="card-link" href="https://reinasia.com/indian-insurtech-2025-funding-flat-at-us120m-as-distribution-takes-69/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-health-insurance-payer" data-vertical-section="Health Insurance / Payer">
+      <div class="section-head">
+        <h2 class="section-title">Health Insurance / Payer</h2>
+        <span class="section-count">3 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="south carolina pharmacists press on pbm reimbursement as closures mount at a december 2 roundtable, pharmacists tied local closures to pbm reimbursement practices; the state pharmacy association counts 155 closures since january 2023, nearly half of them independents. pbm reimbursement wpde">
+          <div class="card-tags">
+            <span class="tag tag-topic">PBM reimbursement</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">South Carolina pharmacists press on PBM reimbursement as closures mount</h3>
+          <p class="card-summary">At a December 2 roundtable, pharmacists tied local closures to PBM reimbursement practices; the state pharmacy association counts 155 closures since January 2023, nearly half of them independents.</p>
+          <div class="card-footer">
+            <span class="card-source">WPDE</span>
+            <a class="card-link" href="https://wpde.com/news/local/pharmacists-hold-roundtable-to-address-closures-impact-of-pbm-reimbursement-pharmacy-benefit-manager-lees-inlet-apothecary-murrells-inlet-south-carolina-12022026" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Market Economics" data-geo="United States"
+                 data-search="humana and centene footprint cuts put ma insurers under scrutiny before dec. 7 deadline with the enrollment window closing, humana is exiting 57 counties affecting about 600,000 members and centene is leaving 344 counties for 2027, while weiss ratings urged seniors to compare plans carefully. ma footprint finscans">
+          <div class="card-tags">
+            <span class="tag tag-topic">MA footprint</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-04</div>
+          <h3 class="card-headline">Humana and Centene footprint cuts put MA insurers under scrutiny before Dec. 7 deadline</h3>
+          <p class="card-summary">With the enrollment window closing, Humana is exiting 57 counties affecting about 600,000 members and Centene is leaving 344 counties for 2027, while Weiss Ratings urged seniors to compare plans carefully.</p>
+          <div class="card-footer">
+            <span class="card-source">FinScans</span>
+            <a class="card-link" href="https://finscans.com/news/2026/12/04/medicare-advantage-insurers-face-scrutiny-ahead-of-dec-7" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Market Economics" data-geo="United States"
+                 data-search="over four million ma enrollees must switch plans for 2027 as onondaga county feels the squeeze a waer report on syracuse-area seniors losing medicare advantage plans cites kff estimates that more than four million enrollees nationally need new coverage for 2027; cms maintains the program remains stable. ma plan exits waer">
+          <div class="card-tags">
+            <span class="tag tag-topic">MA plan exits</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-05</div>
+          <h3 class="card-headline">Over four million MA enrollees must switch plans for 2027 as Onondaga County feels the squeeze</h3>
+          <p class="card-summary">A WAER report on Syracuse-area seniors losing Medicare Advantage plans cites KFF estimates that more than four million enrollees nationally need new coverage for 2027; CMS maintains the program remains stable.</p>
+          <div class="card-footer">
+            <span class="card-source">WAER</span>
+            <a class="card-link" href="https://waer.org/2026-12-05/inside-onondaga-countys-medicare-advantage-crisis" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="vertical-section" id="v-healthcare-provider-clinical" data-vertical-section="Healthcare / Provider &amp; Clinical">
+      <div class="section-head">
+        <h2 class="section-title">Healthcare / Provider &amp; Clinical</h2>
+        <span class="section-count">4 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="Market Economics" data-geo="United States"
+                 data-search="dartmouth health posts $76m fiscal 2026 operating loss despite cuts dartmouth health reported a $76.42 million operating loss for the year as expenses rose 9.6% against 7.1% revenue growth, even after 124 layoffs and elimination of 303 open roles in september. health system finance vtdigger">
+          <div class="card-tags">
+            <span class="tag tag-topic">Health system finance</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">Dartmouth Health posts $76M fiscal 2026 operating loss despite cuts</h3>
+          <p class="card-summary">Dartmouth Health reported a $76.42 million operating loss for the year as expenses rose 9.6% against 7.1% revenue growth, even after 124 layoffs and elimination of 303 open roles in September.</p>
+          <div class="card-footer">
+            <span class="card-source">VTDigger</span>
+            <a class="card-link" href="https://vtdigger.org/2026/12/03/dartmouth-health-posts-76-42-million-year-end-operating-loss/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="Technology &amp; AI" data-geo="India"
+                 data-search="apollo hospitals says ai is moving care from hospitals to clinics and homes apollo hospitals joint md sangita reddy said ai is enabling care to shift toward outpatient and home settings but should assist rather than replace physicians&#x27; clinical decision-making. care delivery ani">
+          <div class="card-tags">
+            <span class="tag tag-topic">Care delivery</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">India</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">Apollo Hospitals says AI is moving care from hospitals to clinics and homes</h3>
+          <p class="card-summary">Apollo Hospitals joint MD Sangita Reddy said AI is enabling care to shift toward outpatient and home settings but should assist rather than replace physicians&#x27; clinical decision-making.</p>
+          <div class="card-footer">
+            <span class="card-source">ANI</span>
+            <a class="card-link" href="https://aninews.in/news/business/ai-is-enabling-a-shift-in-healthcare-delivery-from-hospitals-to-clinics-and-homes-apollo-hospitals-jmd20261203173016/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="People &amp; Leadership" data-geo="United States"
+                 data-search="northwell and multicare lead december health-system layoffs becker&#x27;s tallies december workforce cuts including northwell health&#x27;s third round in under a year, mostly administrative roles as it winds down hospital-at-home, and multicare&#x27;s plan to cut about 138 positions on reimbursement pressure. workforce becker&#x27;s asc review">
+          <div class="card-tags">
+            <span class="tag tag-topic">Workforce</span>
+            <span class="tag tag-lens">People &amp; Leadership</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-04</div>
+          <h3 class="card-headline">Northwell and MultiCare lead December health-system layoffs</h3>
+          <p class="card-summary">Becker&#x27;s tallies December workforce cuts including Northwell Health&#x27;s third round in under a year, mostly administrative roles as it winds down hospital-at-home, and MultiCare&#x27;s plan to cut about 138 positions on reimbursement pressure.</p>
+          <div class="card-footer">
+            <span class="card-source">Becker&#x27;s ASC Review</span>
+            <a class="card-link" href="https://www.beckersasc.com/asc-transactions-and-valuation-issues/2-hospital-health-system-layoffs-in-december/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="Technology &amp; AI" data-geo="Global"
+                 data-search="south african private hospital groups turn to ai to ease capacity and cost pressure timeslive reports private hospital operators in south africa are deploying ai tools to relieve staffing and cost strain across administrative and clinical workflows. private hospitals timeslive">
+          <div class="card-tags">
+            <span class="tag tag-topic">Private hospitals</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-12-05</div>
+          <h3 class="card-headline">South African private hospital groups turn to AI to ease capacity and cost pressure</h3>
+          <p class="card-summary">TimesLIVE reports private hospital operators in South Africa are deploying AI tools to relieve staffing and cost strain across administrative and clinical workflows.</p>
+          <div class="card-footer">
+            <span class="card-source">TimesLIVE</span>
+            <a class="card-link" href="https://www.timeslive.co.za/news/business/2026-12-05-private-hospitals-look-to-ai-to-ease-pressure/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+<div class="no-results" id="noResults">No stories match your filters. Try clearing search or selecting &ldquo;All&rdquo;.</div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><strong>Disclaimer:</strong> This dashboard is AI-compiled from public web search results across insurance, healthcare, and wealth management sources. Headlines and summaries are paraphrased for this internal briefing. Verify details against the original source before citing externally &mdash; use the &ldquo;Read article&rdquo; link on each card.</p>
+    <p>Historical coverage lives in <code>cockpit-data/story-log.csv</code> in this repository, with a rolling last-30-day export at <code>cockpit-data/story-log-last30days.xlsx</code>.</p>
+  </div>
+</footer>
+
+<script>
+  const state = { vertical: 'All', lens: 'All', geo: 'All', search: '' };
+
+  function applyFilters() {
+    const cards = document.querySelectorAll('.card');
+    let anyVisible = false;
+    const sectionCounts = {};
+
+    cards.forEach(card => {
+      const v = card.dataset.vertical, l = card.dataset.lens, g = card.dataset.geo, s = card.dataset.search;
+      const matchV = state.vertical === 'All' || v === state.vertical;
+      const matchL = state.lens === 'All' || l === state.lens;
+      const matchG = state.geo === 'All' || g === state.geo;
+      const matchS = state.search === '' || s.includes(state.search);
+      const visible = matchV && matchL && matchG && matchS;
+      card.style.display = visible ? '' : 'none';
+      if (visible) {
+        anyVisible = true;
+        sectionCounts[v] = (sectionCounts[v] || 0) + 1;
+      }
+    });
+
+    document.querySelectorAll('.vertical-section').forEach(sec => {
+      const v = sec.dataset.verticalSection;
+      const count = sectionCounts[v] || 0;
+      sec.style.display = count > 0 ? '' : 'none';
+      const countEl = sec.querySelector('.section-count');
+      if (countEl) countEl.textContent = count + (count === 1 ? ' story' : ' stories');
+    });
+
+    document.getElementById('noResults').classList.toggle('show', !anyVisible);
+  }
+
+  document.querySelectorAll('#verticalChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#verticalChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.vertical = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  document.querySelectorAll('#lensChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lensChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.lens = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  document.getElementById('geoSelect').addEventListener('change', e => {
+    state.geo = e.target.value;
+    applyFilters();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.search = e.target.value.trim().toLowerCase();
+    applyFilters();
+  });
+</script>
+</body>
+</html>
