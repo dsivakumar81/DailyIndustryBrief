@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industry Intelligence Cockpit — Edition #10</title>
+<style>
+  :root {
+    --navy:#00294D; --navy-mid:#004B87; --navy-lt:#0067B1; --accent:#005EB8; --accent-br:#0078D4;
+    --white:#FFFFFF; --surf:#F7F8FA; --surf2:#EEF1F5; --surf3:#E2E7EE; --bdr:#D0D7E0; --bdr-mid:#B0BBCA;
+    --tx1:#00294D; --tx2:#1A2E40; --tx3:#4A5E72; --tx4:#7A8FA3; --txd:#A8B8C8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--surf); color: var(--tx2);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--navy); margin: 0; }
+  a { color: var(--accent); }
+
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    color: var(--white); padding: 40px 32px 28px;
+  }
+  .header-inner { max-width: 1280px; margin: 0 auto; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .header-title { font-size: 2.1rem; color: var(--white); letter-spacing: 0.01em; }
+  .header-meta { font-size: 0.9rem; color: var(--txd); margin-top: 6px; font-family: Inter, sans-serif; }
+  .edition-badge {
+    font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 16px; border-radius: 20px; color: var(--white); white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .archive-select {
+    font-family: Inter, sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: var(--white);
+    padding: 8px 14px; border-radius: 20px; cursor: pointer; appearance: none; -webkit-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23FFFFFF' d='M6 8 0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 10px;
+  }
+  .archive-select:hover { border-color: rgba(255,255,255,0.5); }
+  .archive-select option { color: var(--tx1); background: var(--white); }
+  .stat-pills { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+    padding: 10px 18px; min-width: 110px;
+  }
+  .stat-pill .num { font-family: Georgia, serif; font-size: 1.5rem; color: var(--white); display: block; line-height: 1.1; }
+  .stat-pill .lbl { font-size: 0.72rem; color: var(--txd); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .controls {
+    position: sticky; top: 0; z-index: 50; background: var(--white); border-bottom: 1px solid var(--bdr);
+    padding: 14px 32px; box-shadow: 0 2px 8px rgba(0,41,77,0.06);
+  }
+  .controls-inner { max-width: 1280px; margin: 0 auto; }
+  .search-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .search-input {
+    flex: 1; padding: 10px 16px; border: 1px solid var(--bdr-mid); border-radius: 8px; font-size: 0.95rem;
+    font-family: Inter, sans-serif; color: var(--tx1); background: var(--surf);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); background: var(--white); }
+  .geo-select {
+    padding: 10px 14px; border: 1px solid var(--bdr-mid); border-radius: 8px; font-family: Inter, sans-serif;
+    font-size: 0.9rem; color: var(--tx1); background: var(--white); cursor: pointer;
+  }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chip {
+    font-family: Inter, sans-serif; font-size: 0.82rem; padding: 6px 14px; border-radius: 16px;
+    border: 1px solid var(--bdr-mid); background: var(--white); color: var(--tx3); cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--white); }
+
+  .toc {
+    max-width: 1280px; margin: 0 auto; padding: 18px 32px 0; display: flex; gap: 8px 18px; flex-wrap: wrap;
+  }
+  .toc-link {
+    font-size: 0.82rem; color: var(--tx3); text-decoration: none; border-bottom: 1px dotted var(--bdr-mid);
+    padding-bottom: 2px;
+  }
+  .toc-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  .main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 60px; }
+
+  .section-head {
+    display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--navy); padding-bottom: 8px;
+    margin: 40px 0 20px;
+  }
+  .vertical-section:first-of-type .section-head { margin-top: 8px; }
+  .section-title { font-size: 1.5rem; }
+  .section-count { font-size: 0.82rem; color: var(--tx4); font-family: Inter, sans-serif; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--white); border: 1px solid var(--bdr); border-radius: 10px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 6px 18px rgba(0,41,77,0.1); transform: translateY(-2px); }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-family: Inter, sans-serif; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 3px 9px; border-radius: 4px;
+  }
+  .tag-topic { background: var(--surf3); color: var(--navy); }
+  .tag-lens { background: var(--navy); color: var(--white); }
+  .tag-geo { background: var(--white); color: var(--tx3); border: 1px solid var(--bdr-mid); }
+  .card-date { font-size: 0.75rem; color: var(--tx4); font-family: Inter, sans-serif; }
+  .card-headline { font-size: 1.08rem; line-height: 1.35; color: var(--tx1); }
+  .card-summary { font-size: 0.88rem; line-height: 1.5; color: var(--tx3); margin: 0; flex: 1; }
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center; padding-top: 8px;
+    border-top: 1px solid var(--surf2); font-family: Inter, sans-serif;
+  }
+  .card-source { font-size: 0.78rem; color: var(--tx4); font-weight: 600; }
+  .card-link { font-size: 0.82rem; font-weight: 600; text-decoration: none; color: var(--accent); }
+  .card-link:hover { color: var(--accent-br); }
+
+  .no-results { display: none; text-align: center; padding: 60px 20px; color: var(--tx4); font-family: Inter, sans-serif; }
+  .no-results.show { display: block; }
+
+  .footer {
+    background: var(--navy); color: var(--txd); padding: 32px; font-family: Inter, sans-serif; font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .footer-inner { max-width: 1280px; margin: 0 auto; }
+  .footer a { color: var(--white); }
+
+  @media (max-width: 640px) {
+    .header { padding: 28px 18px 20px; }
+    .header-title { font-size: 1.5rem; }
+    .controls { padding: 12px 18px; }
+    .main { padding: 20px 18px 40px; }
+    .toc { padding: 14px 18px 0; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <h1 class="header-title">Industry Intelligence Cockpit</h1>
+        <div class="header-meta">December 15, 2026 &middot; Cross-sector intelligence for insurance, healthcare &amp; wealth management</div>
+      </div>
+      <div class="header-actions">
+        <select id="archiveSelect" class="archive-select" onchange="if (this.value) window.location.href = this.value;">
+          <option value="">Archive</option>
+          <!--ARCHIVE_OPTIONS-->
+        </select>
+        <div class="edition-badge">Edition #10</div>
+      </div>
+    </div>
+    <div class="stat-pills">
+      <div class="stat-pill"><span class="num">11</span><span class="lbl">Verticals</span></div>
+      <div class="stat-pill"><span class="num">6</span><span class="lbl">Lenses</span></div>
+      <div class="stat-pill"><span class="num">5</span><span class="lbl">Geographies</span></div>
+      <div class="stat-pill"><span class="num">30</span><span class="lbl">Stories Today</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search headlines, summaries, topics&hellip;">
+      <select id="geoSelect" class="geo-select">
+        <option value="All">All Geographies</option>
+        <option value="United States">United States</option><option value="India">India</option><option value="UK/Europe">UK/Europe</option><option value="APAC">APAC</option><option value="Global">Global</option>
+      </select>
+    </div>
+    <div class="chip-row" id="verticalChips">
+      <button class="chip active" data-filter-type="vertical" data-value="All">All Verticals</button>
+      <button class="chip" data-filter-type="vertical" data-value="Life &amp; Annuities">Life &amp; Annuities</button><button class="chip" data-filter-type="vertical" data-value="Retirement">Retirement</button><button class="chip" data-filter-type="vertical" data-value="Investments">Investments</button><button class="chip" data-filter-type="vertical" data-value="Wealth Management">Wealth Management</button><button class="chip" data-filter-type="vertical" data-value="Property &amp; Casualty">Property &amp; Casualty</button><button class="chip" data-filter-type="vertical" data-value="Brokers &amp; MGA/GA">Brokers &amp; MGA/GA</button><button class="chip" data-filter-type="vertical" data-value="TPA">TPA</button><button class="chip" data-filter-type="vertical" data-value="FinTech">FinTech</button><button class="chip" data-filter-type="vertical" data-value="BrokerTech">BrokerTech</button><button class="chip" data-filter-type="vertical" data-value="Insurtech">Insurtech</button><button class="chip" data-filter-type="vertical" data-value="Health Insurance / Payer">Health Insurance / Payer</button><button class="chip" data-filter-type="vertical" data-value="Healthcare / Provider &amp; Clinical">Healthcare / Provider &amp; Clinical</button>
+    </div>
+    <div class="chip-row" id="lensChips">
+      <button class="chip chip-lens active" data-filter-type="lens" data-value="All">All Lenses</button>
+      <button class="chip chip-lens" data-filter-type="lens" data-value="M&amp;A">M&amp;A</button><button class="chip chip-lens" data-filter-type="lens" data-value="Investments &amp; Funding">Investments &amp; Funding</button><button class="chip chip-lens" data-filter-type="lens" data-value="Technology &amp; AI">Technology &amp; AI</button><button class="chip chip-lens" data-filter-type="lens" data-value="Market Economics">Market Economics</button><button class="chip chip-lens" data-filter-type="lens" data-value="Regulatory &amp; Policy">Regulatory &amp; Policy</button><button class="chip chip-lens" data-filter-type="lens" data-value="People &amp; Leadership">People &amp; Leadership</button>
+    </div>
+  </div>
+</div>
+
+<nav class="toc"><a href="#v-life-annuities" class="toc-link">Life &amp; Annuities</a><a href="#v-retirement" class="toc-link">Retirement</a><a href="#v-investments" class="toc-link">Investments</a><a href="#v-wealth-management" class="toc-link">Wealth Management</a><a href="#v-property-casualty" class="toc-link">Property &amp; Casualty</a><a href="#v-brokers-mga-ga" class="toc-link">Brokers &amp; MGA/GA</a><a href="#v-tpa" class="toc-link">TPA</a><a href="#v-brokertech" class="toc-link">BrokerTech</a><a href="#v-insurtech" class="toc-link">Insurtech</a><a href="#v-health-insurance-payer" class="toc-link">Health Insurance / Payer</a><a href="#v-healthcare-provider-clinical" class="toc-link">Healthcare / Provider &amp; Clinical</a></nav>
+
+<main class="main" id="main">
+    <section class="vertical-section" id="v-life-annuities" data-vertical-section="Life &amp; Annuities">
+      <div class="section-head">
+        <h2 class="section-title">Life &amp; Annuities</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Life &amp; Annuities" data-lens="Market Economics" data-geo="United States"
+                 data-search="rapid annuity sales growth is squeezing one issuer&#x27;s capital position thinkadvisor reports that strong fixed indexed annuity and myga sales at ceres life, a unit of a public company, are putting pressure on the issuer&#x27;s capital, illustrating how fast growth can outrun balance-sheet capacity. annuity capital strain thinkadvisor">
+          <div class="card-tags">
+            <span class="tag tag-topic">Annuity Capital Strain</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-11</div>
+          <h3 class="card-headline">Rapid annuity sales growth is squeezing one issuer&#x27;s capital position</h3>
+          <p class="card-summary">ThinkAdvisor reports that strong fixed indexed annuity and MYGA sales at Ceres Life, a unit of a public company, are putting pressure on the issuer&#x27;s capital, illustrating how fast growth can outrun balance-sheet capacity.</p>
+          <div class="card-footer">
+            <span class="card-source">ThinkAdvisor</span>
+            <a class="card-link" href="https://thinkadvisor.com/2026/12/11/strong-annuity-sales-strain-annuity-issuers-capital/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Life &amp; Annuities" data-lens="People &amp; Leadership" data-geo="APAC"
+                 data-search="zurich names jacqui lennon to run australia and new zealand as delaney moves to farmers zurich appointed jacqui lennon ceo of its australia and new zealand business from january 2027, filling the seat vacated by justin delaney, who previously led zurich&#x27;s life and investments arm there and is departing to become farmers&#x27; ceo. leadership change reinsurance news">
+          <div class="card-tags">
+            <span class="tag tag-topic">Leadership Change</span>
+            <span class="tag tag-lens">People &amp; Leadership</span>
+            <span class="tag tag-geo">APAC</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">Zurich names Jacqui Lennon to run Australia and New Zealand as Delaney moves to Farmers</h3>
+          <p class="card-summary">Zurich appointed Jacqui Lennon CEO of its Australia and New Zealand business from January 2027, filling the seat vacated by Justin Delaney, who previously led Zurich&#x27;s life and investments arm there and is departing to become Farmers&#x27; CEO.</p>
+          <div class="card-footer">
+            <span class="card-source">Reinsurance News</span>
+            <a class="card-link" href="https://www.reinsurancene.ws/zurich-names-lennon-anz-ceo-as-delaney-and-vargas-take-new-roles/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-retirement" data-vertical-section="Retirement">
+      <div class="section-head">
+        <h2 class="section-title">Retirement</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Retirement" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="labor department finalizes safe harbor for adding alternatives to 401(k) menus the dol issued a final rule on fiduciary duties in selecting designated investment alternatives, giving plan fiduciaries who follow a documented, prudent process deference when offering private equity, private credit, real estate and other alternatives. it takes effect 65 days after federal register publication. dol fiduciary rule u.s. department of labor">
+          <div class="card-tags">
+            <span class="tag tag-topic">DOL Fiduciary Rule</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">Labor Department finalizes safe harbor for adding alternatives to 401(k) menus</h3>
+          <p class="card-summary">The DOL issued a final rule on fiduciary duties in selecting designated investment alternatives, giving plan fiduciaries who follow a documented, prudent process deference when offering private equity, private credit, real estate and other alternatives. It takes effect 65 days after Federal Register publication.</p>
+          <div class="card-footer">
+            <span class="card-source">U.S. Department of Labor</span>
+            <a class="card-link" href="https://www.dol.gov/newsroom/releases/ebsa/ebsa20261208" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Retirement" data-lens="Market Economics" data-geo="United States"
+                 data-search="industry groups welcome dol private-markets rule, but compliance experts flag documentation burden retirement industry voices broadly backed the finalized 401(k) alternatives rule, while compliance specialists cautioned that the safe harbor depends on carefully documenting fees and how participants can exit illiquid holdings. industry reaction investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">Industry Reaction</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-09</div>
+          <h3 class="card-headline">Industry groups welcome DOL private-markets rule, but compliance experts flag documentation burden</h3>
+          <p class="card-summary">Retirement industry voices broadly backed the finalized 401(k) alternatives rule, while compliance specialists cautioned that the safe harbor depends on carefully documenting fees and how participants can exit illiquid holdings.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/retirement-planning/industry-voices-back-dols-finalized-401k-private-markets-rule/269382" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-investments" data-vertical-section="Investments">
+      <div class="section-head">
+        <h2 class="section-title">Investments</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Investments" data-lens="Investments &amp; Funding" data-geo="United States"
+                 data-search="vanguard develops private-asset target-date product with blackstone and wellington vanguard said it is building a target-date offering that blends private assets with actively managed public strategies under its alliance with blackstone and wellington; launch timing, fees and the private allocation have not been disclosed. target-date funds investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">Target-Date Funds</span>
+            <span class="tag tag-lens">Investments &amp; Funding</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">Vanguard develops private-asset target-date product with Blackstone and Wellington</h3>
+          <p class="card-summary">Vanguard said it is building a target-date offering that blends private assets with actively managed public strategies under its alliance with Blackstone and Wellington; launch timing, fees and the private allocation have not been disclosed.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/retirement-planning/vanguard-teases-targetdate-fund-solution-with-blackstone-wellington/269308" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-wealth-management" data-vertical-section="Wealth Management">
+      <div class="section-head">
+        <h2 class="section-title">Wealth Management</h2>
+        <span class="section-count">6 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="2026 ria deal count on track for a record as fourth-quarter transactions climb 32% devoe &amp; company data cited by investmentnews shows 322 ria transactions through early december, already matching all of 2025, with q4 deal count running about a third ahead of the prior-year pace. ria consolidation investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Consolidation</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">2026 RIA deal count on track for a record as fourth-quarter transactions climb 32%</h3>
+          <p class="card-summary">DeVoe &amp; Company data cited by InvestmentNews shows 322 RIA transactions through early December, already matching all of 2025, with Q4 deal count running about a third ahead of the prior-year pace.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/with-weeks-to-go-2026-ria-ma-set-for-new-record-as-q4-deals-jump-32/269394" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="carson group adds utah&#x27;s $1.8b norden group in its largest wealth deal by assets carson group acquired the norden group, a salt lake city and provo advisory firm with about $1.8 billion in aum, marking its fifth billion-dollar acquisition of 2026; terms were not disclosed. ria acquisition investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Acquisition</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Carson Group adds Utah&#x27;s $1.8B Norden Group in its largest wealth deal by assets</h3>
+          <p class="card-summary">Carson Group acquired The Norden Group, a Salt Lake City and Provo advisory firm with about $1.8 billion in AUM, marking its fifth billion-dollar acquisition of 2026; terms were not disclosed.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://investmentnews.com/ria-news/carson-group-adds-18b-norden-group-in-its-largest-wealth-deal-yet/269287" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="waverly advisors enters new york market by acquiring $1.6b fusion family wealth alabama-based waverly closed its purchase of woodbury, n.y.-based fusion family wealth, its 38th transaction since 2021 and its first office in the new york metro area. ria acquisition business wire via morningstar">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Acquisition</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">Waverly Advisors enters New York market by acquiring $1.6B Fusion Family Wealth</h3>
+          <p class="card-summary">Alabama-based Waverly closed its purchase of Woodbury, N.Y.-based Fusion Family Wealth, its 38th transaction since 2021 and its first office in the New York metro area.</p>
+          <div class="card-footer">
+            <span class="card-source">Business Wire via Morningstar</span>
+            <a class="card-link" href="https://www.morningstar.com/news/business-wire/20261208312496/waverly-advisors-acquires-fusion-family-wealth" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="wealthspire agrees to buy $1.1b ohio multi-family office st. clair advisors wealthspire is deepening its cleveland-area footprint with a pending deal for mayfield heights-based st. clair advisors, expected to close in early 2027. ria acquisition investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Acquisition</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">Wealthspire agrees to buy $1.1B Ohio multi-family office St. Clair Advisors</h3>
+          <p class="card-summary">Wealthspire is deepening its Cleveland-area footprint with a pending deal for Mayfield Heights-based St. Clair Advisors, expected to close in early 2027.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/ria-moves-wealthspire-waverly-make-1b-plus-additions-in-ohio-ny/269365" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="M&amp;A" data-geo="United States"
+                 data-search="savant hits 50th partnership while composition wealth closes two deals savant wealth management added springsource wealth advisors as its 50th partnership, and composition wealth closed acquisitions of snider financial group and evexia wealth worth roughly $1 billion in combined client assets. ria acquisition investmentnews">
+          <div class="card-tags">
+            <span class="tag tag-topic">RIA Acquisition</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-01</div>
+          <h3 class="card-headline">Savant hits 50th partnership while Composition Wealth closes two deals</h3>
+          <p class="card-summary">Savant Wealth Management added SpringSource Wealth Advisors as its 50th partnership, and Composition Wealth closed acquisitions of Snider Financial Group and Evexia Wealth worth roughly $1 billion in combined client assets.</p>
+          <div class="card-footer">
+            <span class="card-source">InvestmentNews</span>
+            <a class="card-link" href="https://www.investmentnews.com/ria-news/ria-deal-wave-rolls-on-as-composition-and-savant-ink-acquisitions/269248" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Wealth Management" data-lens="Technology &amp; AI" data-geo="United States"
+                 data-search="kitces&#x27; december advisor-tech roundup: new ai personal finance tools are dashboards, not advisors yet michael kitces&#x27; monthly advisortech review leads with a new consumer ai personal-finance dashboard and argues such tools aggregate and explain finances rather than replace human advice, alongside other wealthtech announcements. advisor tech kitces.com">
+          <div class="card-tags">
+            <span class="tag tag-topic">Advisor Tech</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12</div>
+          <h3 class="card-headline">Kitces&#x27; December advisor-tech roundup: new AI personal finance tools are dashboards, not advisors yet</h3>
+          <p class="card-summary">Michael Kitces&#x27; monthly AdvisorTech review leads with a new consumer AI personal-finance dashboard and argues such tools aggregate and explain finances rather than replace human advice, alongside other wealthtech announcements.</p>
+          <div class="card-footer">
+            <span class="card-source">Kitces.com</span>
+            <a class="card-link" href="https://www.kitces.com/blog/claudes-new-personal-finance-tool-is-an-ai-financial-dashboard-not-a-financial-advisor-for-now-and-more-of-the-latest-in-financial-advisortech-december-2026/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-property-casualty" data-vertical-section="Property &amp; Casualty">
+      <div class="section-head">
+        <h2 class="section-title">Property &amp; Casualty</h2>
+        <span class="section-count">5 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="Global"
+                 data-search="reinsurance prices expected to fall again at 2027 renewals insurance business reports forecasters expect another round of property reinsurance rate cuts at january 2027, with abundant capital driving softening, though the pace of declines is seen slowing versus 2026. reinsurance pricing insurance business">
+          <div class="card-tags">
+            <span class="tag tag-topic">Reinsurance Pricing</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">Global</span>
+          </div>
+          <div class="card-date">2026-12-10</div>
+          <h3 class="card-headline">Reinsurance prices expected to fall again at 2027 renewals</h3>
+          <p class="card-summary">Insurance Business reports forecasters expect another round of property reinsurance rate cuts at January 2027, with abundant capital driving softening, though the pace of declines is seen slowing versus 2026.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/reinsurance/news/breaking-news/reinsurance-prices-set-to-fall-again-in-2027-600826.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Market Economics" data-geo="UK/Europe"
+                 data-search="lloyd&#x27;s annual market briefing points to markedly better half-year 2026 results in its december annual market briefing, lloyd&#x27;s described full-year 2025 as challenging but said first-half 2026 showed significant improvement in market performance. lloyd&#x27;s market lloyd&#x27;s">
+          <div class="card-tags">
+            <span class="tag tag-topic">Lloyd&#x27;s Market</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Lloyd&#x27;s annual market briefing points to markedly better half-year 2026 results</h3>
+          <p class="card-summary">In its December annual market briefing, Lloyd&#x27;s described full-year 2025 as challenging but said first-half 2026 showed significant improvement in market performance.</p>
+          <div class="card-footer">
+            <span class="card-source">Lloyd&#x27;s</span>
+            <a class="card-link" href="https://www.lloyds.com/annual-market-briefing-2026.pdf" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="People &amp; Leadership" data-geo="United States"
+                 data-search="farmers taps zurich&#x27;s justin delaney as ceo; raul vargas moves to zurich europe role farmers named zurich australia and new zealand chief justin delaney as ceo effective january 1, 2027, while current ceo raul vargas becomes zurich&#x27;s ceo of europe and head of global retail. ceo succession insurance journal">
+          <div class="card-tags">
+            <span class="tag tag-topic">CEO Succession</span>
+            <span class="tag tag-lens">People &amp; Leadership</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">Farmers taps Zurich&#x27;s Justin Delaney as CEO; Raul Vargas moves to Zurich Europe role</h3>
+          <p class="card-summary">Farmers named Zurich Australia and New Zealand chief Justin Delaney as CEO effective January 1, 2027, while current CEO Raul Vargas becomes Zurich&#x27;s CEO of Europe and head of global retail.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Journal</span>
+            <a class="card-link" href="https://www.insurancejournal.com/news/national/2026/12/08/894881.htm" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="new jersey bill would require human sign-off on ai-driven claim denials new jersey assembly bill 5494 would stop insurers from letting ai systems make final denial decisions on homeowners, auto and flood claims, with fines of up to $5,000 per violation; it remains in committee. ai in claims insurancenewsnet">
+          <div class="card-tags">
+            <span class="tag tag-topic">AI in Claims</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">New Jersey bill would require human sign-off on AI-driven claim denials</h3>
+          <p class="card-summary">New Jersey Assembly Bill 5494 would stop insurers from letting AI systems make final denial decisions on homeowners, auto and flood claims, with fines of up to $5,000 per violation; it remains in committee.</p>
+          <div class="card-footer">
+            <span class="card-source">InsuranceNewsNet</span>
+            <a class="card-link" href="https://insurancenewsnet.com/innarticle/new-jersey-bill-seeks-human-oversight-of-ai-insurance-claim-denials" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Property &amp; Casualty" data-lens="Regulatory &amp; Policy" data-geo="India"
+                 data-search="india&#x27;s four-layer motor insurance structure takes effect today from december 15, new and renewed private car and two-wheeler policies must be split into four sections, including mandatory third-party liability, with a customer option form recording chosen covers and integration with bima sugam, under an irdai circular issued in november. motor insurance moneylife">
+          <div class="card-tags">
+            <span class="tag tag-topic">Motor Insurance</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">India</span>
+          </div>
+          <div class="card-date">2026-12-15</div>
+          <h3 class="card-headline">India&#x27;s four-layer motor insurance structure takes effect today</h3>
+          <p class="card-summary">From December 15, new and renewed private car and two-wheeler policies must be split into four sections, including mandatory third-party liability, with a customer option form recording chosen covers and integration with Bima Sugam, under an IRDAI circular issued in November.</p>
+          <div class="card-footer">
+            <span class="card-source">Moneylife</span>
+            <a class="card-link" href="https://www.moneylife.in/article/4layer-motor-insurance-structure-from-15th-december-irdai-makes-customer-option-form-mandatory/82117.html" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-brokers-mga-ga" data-vertical-section="Brokers &amp; MGA/GA">
+      <div class="section-head">
+        <h2 class="section-title">Brokers &amp; MGA/GA</h2>
+        <span class="section-count">3 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="aon closes $17 billion usi acquisition to build out u.s. middle market aon completed its purchase of usi, which keeps its brand as an aon company, with former usi ceo mike sicard leading aon&#x27;s combined middle-market operations; aon targets about $395 million in net adjusted ebitda synergies by 2029. broker mega-deal business insurance">
+          <div class="card-tags">
+            <span class="tag tag-topic">Broker Mega-Deal</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-17</div>
+          <h3 class="card-headline">Aon closes $17 billion USI acquisition to build out U.S. middle market</h3>
+          <p class="card-summary">Aon completed its purchase of USI, which keeps its brand as an Aon company, with former USI CEO Mike Sicard leading Aon&#x27;s combined middle-market operations; Aon targets about $395 million in net adjusted EBITDA synergies by 2029.</p>
+          <div class="card-footer">
+            <span class="card-source">Business Insurance</span>
+            <a class="card-link" href="https://www.businessinsurance.com/aon-completes-17-billion-usi-acquisition/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="trucordia buys michigan commercial agency and workplace-safety consultancy utah-based trucordia acquired the assets of eastern michigan agencies and three sixty safety, pairing commercial insurance with manufacturing-focused safety consulting that will keep operating as a standalone revenue line. agency acquisition insurance business">
+          <div class="card-tags">
+            <span class="tag tag-topic">Agency Acquisition</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-10</div>
+          <h3 class="card-headline">Trucordia buys Michigan commercial agency and workplace-safety consultancy</h3>
+          <p class="card-summary">Utah-based Trucordia acquired the assets of Eastern Michigan Agencies and Three Sixty Safety, pairing commercial insurance with manufacturing-focused safety consulting that will keep operating as a standalone revenue line.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/us/news/mergers-acquisitions/trucordia-acquires-michigan-firms-in-safetyinsurance-play-600776.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Brokers &amp; MGA/GA" data-lens="M&amp;A" data-geo="UK/Europe"
+                 data-search="uk broker deal flow rebounds in november as private equity buyers return marshberry counted nine uk broker deals in november, three of them direct private-equity investments, after a near-standstill october, though it still expects 2026 to be the slowest year since 2017. uk broker m&amp;a insurance business">
+          <div class="card-tags">
+            <span class="tag tag-topic">UK Broker M&amp;A</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-06</div>
+          <h3 class="card-headline">UK broker deal flow rebounds in November as private equity buyers return</h3>
+          <p class="card-summary">MarshBerry counted nine UK broker deals in November, three of them direct private-equity investments, after a near-standstill October, though it still expects 2026 to be the slowest year since 2017.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/uk/news/mergers-acquisitions/uk-broker-deals-rebound-in-november-as-private-equity-returns-marshberry-600017.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-tpa" data-vertical-section="TPA">
+      <div class="section-head">
+        <h2 class="section-title">TPA</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="TPA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="cognizant completes illumifin deal, taking on administration of 2.5 million policies cognizant closed its acquisition of illumifin, the largest u.s. long-term care insurance tpa, adding about 2,900 staff and more than 100 carrier clients, and plans to apply agentic ai to policy and claims administration. long-term care administration coverager">
+          <div class="card-tags">
+            <span class="tag tag-topic">Long-Term Care Administration</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">Cognizant completes illumifin deal, taking on administration of 2.5 million policies</h3>
+          <p class="card-summary">Cognizant closed its acquisition of illumifin, the largest U.S. long-term care insurance TPA, adding about 2,900 staff and more than 100 carrier clients, and plans to apply agentic AI to policy and claims administration.</p>
+          <div class="card-footer">
+            <span class="card-source">Coverager</span>
+            <a class="card-link" href="https://coverager.com/cognizant-acquires-illumifin/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="TPA" data-lens="M&amp;A" data-geo="United States"
+                 data-search="vanguard claims acquires missouri tpa gibson &amp; associates vanguard claims bought springfield, missouri-based tpa gibson &amp; associates, with the firm&#x27;s principal joining to lead a general liability team and all staff moving over; terms were not disclosed. claims tpa coverager">
+          <div class="card-tags">
+            <span class="tag tag-topic">Claims TPA</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-10-30</div>
+          <h3 class="card-headline">Vanguard Claims acquires Missouri TPA Gibson &amp; Associates</h3>
+          <p class="card-summary">Vanguard Claims bought Springfield, Missouri-based TPA Gibson &amp; Associates, with the firm&#x27;s principal joining to lead a general liability team and all staff moving over; terms were not disclosed.</p>
+          <div class="card-footer">
+            <span class="card-source">Coverager</span>
+            <a class="card-link" href="https://coverager.com/vanguard-claims-acquires-gibson-associates/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-brokertech" data-vertical-section="BrokerTech">
+      <div class="section-head">
+        <h2 class="section-title">BrokerTech</h2>
+        <span class="section-count">1 story</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="BrokerTech" data-lens="M&amp;A" data-geo="United States"
+                 data-search="applied systems buys tailwind to automate carrier document retrieval for brokers applied systems acquired tailwind, an insurtech that pulls documents from carrier portals, normalizes the data and feeds it into agency management systems, aiming to cut manual data entry for large brokerages. agency management insurance business">
+          <div class="card-tags">
+            <span class="tag tag-topic">Agency Management</span>
+            <span class="tag tag-lens">M&amp;A</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-24</div>
+          <h3 class="card-headline">Applied Systems buys Tailwind to automate carrier document retrieval for brokers</h3>
+          <p class="card-summary">Applied Systems acquired Tailwind, an insurtech that pulls documents from carrier portals, normalizes the data and feeds it into agency management systems, aiming to cut manual data entry for large brokerages.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Business</span>
+            <a class="card-link" href="https://www.insurancebusinessmag.com/us/news/mergers-acquisitions/applied-systems-acquires-tailwind-to-cut-broker-data-entry-598745.aspx" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-insurtech" data-vertical-section="Insurtech">
+      <div class="section-head">
+        <h2 class="section-title">Insurtech</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Insurtech" data-lens="Technology &amp; AI" data-geo="UK/Europe"
+                 data-search="waniwani launches open agentic insurance protocol with aviva among backers waniwani and partners including aviva, stripe and everquote introduced an open framework proposing how ai agents can help consumers shop for and buy insurance while insurers and regulators retain control. agentic distribution insurance times">
+          <div class="card-tags">
+            <span class="tag tag-topic">Agentic Distribution</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-08</div>
+          <h3 class="card-headline">Waniwani launches open Agentic Insurance Protocol with Aviva among backers</h3>
+          <p class="card-summary">Waniwani and partners including Aviva, Stripe and EverQuote introduced an open framework proposing how AI agents can help consumers shop for and buy insurance while insurers and regulators retain control.</p>
+          <div class="card-footer">
+            <span class="card-source">Insurance Times</span>
+            <a class="card-link" href="https://www.insurancetimes.co.uk/news/waniwani-launches-new-agentic-insurance-protocol-backed-by-aviva/1460545.article" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Insurtech" data-lens="Investments &amp; Funding" data-geo="United States"
+                 data-search="insurtech ny founders close second fund for early-stage insurtech startups the co-founders of insurtech ny announced the close of insurtech fund ii, a seed-stage vehicle to back early-stage insurance technology companies. venture funding newslocker (press release)">
+          <div class="card-tags">
+            <span class="tag tag-topic">Venture Funding</span>
+            <span class="tag tag-lens">Investments &amp; Funding</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12</div>
+          <h3 class="card-headline">InsurTech NY founders close second fund for early-stage insurtech startups</h3>
+          <p class="card-summary">The co-founders of InsurTech NY announced the close of InsurTech Fund II, a seed-stage vehicle to back early-stage insurance technology companies.</p>
+          <div class="card-footer">
+            <span class="card-source">Newslocker (press release)</span>
+            <a class="card-link" href="https://www.newslocker.com/en-us/profession/pr-public-relations/insurtech-ny-founders-close-insurtech-fund-ii-to-back-early-stage-insurtech-startups/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-health-insurance-payer" data-vertical-section="Health Insurance / Payer">
+      <div class="section-head">
+        <h2 class="section-title">Health Insurance / Payer</h2>
+        <span class="section-count">4 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="People &amp; Leadership" data-geo="United States"
+                 data-search="unitedhealthcare ceo pledges twice-yearly policy changes and faster provider payment unitedhealthcare chief tim noel said the insurer will limit clinical and payment policy updates to twice a year with 90 days&#x27; notice starting january and aims to become the fastest-paying payer, after acknowledging it had fallen short with providers. provider relations healthcare dive">
+          <div class="card-tags">
+            <span class="tag tag-topic">Provider Relations</span>
+            <span class="tag tag-lens">People &amp; Leadership</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-02</div>
+          <h3 class="card-headline">UnitedHealthcare CEO pledges twice-yearly policy changes and faster provider payment</h3>
+          <p class="card-summary">UnitedHealthcare chief Tim Noel said the insurer will limit clinical and payment policy updates to twice a year with 90 days&#x27; notice starting January and aims to become the fastest-paying payer, after acknowledging it had fallen short with providers.</p>
+          <div class="card-footer">
+            <span class="card-source">Healthcare Dive</span>
+            <a class="card-link" href="https://www.healthcaredive.com/news/unitedhealthcare-limits-coverage-changes-speeds-payment-noel-pledge/876187/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Market Economics" data-geo="United States"
+                 data-search="centene&#x27;s ambetter offers amazon prime memberships as wellness reward ambetter health, centene&#x27;s aca marketplace brand, will give eligible members who complete wellness activities a prime membership at no extra cost, excluding california and new york. aca member engagement becker&#x27;s payer issues">
+          <div class="card-tags">
+            <span class="tag tag-topic">ACA Member Engagement</span>
+            <span class="tag tag-lens">Market Economics</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-03</div>
+          <h3 class="card-headline">Centene&#x27;s Ambetter offers Amazon Prime memberships as wellness reward</h3>
+          <p class="card-summary">Ambetter Health, Centene&#x27;s ACA marketplace brand, will give eligible members who complete wellness activities a Prime membership at no extra cost, excluding California and New York.</p>
+          <div class="card-footer">
+            <span class="card-source">Becker&#x27;s Payer Issues</span>
+            <a class="card-link" href="https://www.beckerspayer.com/payer/aca/centenes-ambetter-partners-with-amazon/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="medicare open enrollment closes amid plan exits and first-ever enrollment caps managed healthcare executive reports that the enrollment window ended december 7 after several insurers trimmed or exited medicare advantage and new federal rules let plans cap enrollment, leaving millions of beneficiaries needing new coverage. medicare advantage managed healthcare executive">
+          <div class="card-tags">
+            <span class="tag tag-topic">Medicare Advantage</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-12-07</div>
+          <h3 class="card-headline">Medicare open enrollment closes amid plan exits and first-ever enrollment caps</h3>
+          <p class="card-summary">Managed Healthcare Executive reports that the enrollment window ended December 7 after several insurers trimmed or exited Medicare Advantage and new federal rules let plans cap enrollment, leaving millions of beneficiaries needing new coverage.</p>
+          <div class="card-footer">
+            <span class="card-source">Managed Healthcare Executive</span>
+            <a class="card-link" href="https://www.managedhealthcareexecutive.com/view/medicare-open-enrollment-plan-exits-enrollment-limits" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Health Insurance / Payer" data-lens="Regulatory &amp; Policy" data-geo="United States"
+                 data-search="all 50 states now regulate pbms, but erisa limits reach into self-funded plans a bipartisan policy center brief finds every state has enacted pbm oversight laws with widely varying approaches, while erisa preemption constrains state reach over self-funded employer plans and has prompted industry lawsuits. pbm oversight bipartisan policy center">
+          <div class="card-tags">
+            <span class="tag tag-topic">PBM Oversight</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-13</div>
+          <h3 class="card-headline">All 50 states now regulate PBMs, but ERISA limits reach into self-funded plans</h3>
+          <p class="card-summary">A Bipartisan Policy Center brief finds every state has enacted PBM oversight laws with widely varying approaches, while ERISA preemption constrains state reach over self-funded employer plans and has prompted industry lawsuits.</p>
+          <div class="card-footer">
+            <span class="card-source">Bipartisan Policy Center</span>
+            <a class="card-link" href="https://bipartisanpolicy.org/wp-content/uploads/2026/11/11-13-2026_SCCS-PBM-Reform-BRIEF_d3.pdf" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="vertical-section" id="v-healthcare-provider-clinical" data-vertical-section="Healthcare / Provider &amp; Clinical">
+      <div class="section-head">
+        <h2 class="section-title">Healthcare / Provider &amp; Clinical</h2>
+        <span class="section-count">2 stories</span>
+      </div>
+      <div class="card-grid">
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="Technology &amp; AI" data-geo="United States"
+                 data-search="health ai spending surges as providers buy clinical copilots and front-office tools menlo ventures estimates healthcare ai spend reached about $3.7 billion in 2026, led by providers, with clinical copilots and patient engagement tools growing fastest even as purchasing cycles lengthen. healthcare ai spend healthcare dive">
+          <div class="card-tags">
+            <span class="tag tag-topic">Healthcare AI Spend</span>
+            <span class="tag tag-lens">Technology &amp; AI</span>
+            <span class="tag tag-geo">United States</span>
+          </div>
+          <div class="card-date">2026-11-16</div>
+          <h3 class="card-headline">Health AI spending surges as providers buy clinical copilots and front-office tools</h3>
+          <p class="card-summary">Menlo Ventures estimates healthcare AI spend reached about $3.7 billion in 2026, led by providers, with clinical copilots and patient engagement tools growing fastest even as purchasing cycles lengthen.</p>
+          <div class="card-footer">
+            <span class="card-source">Healthcare Dive</span>
+            <a class="card-link" href="https://www.healthcaredive.com/news/health-ai-spend-doubles-as-providers-invest-in-clinical-copilots-front-off/874752/" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+        <article class="card" data-vertical="Healthcare / Provider &amp; Clinical" data-lens="Regulatory &amp; Policy" data-geo="UK/Europe"
+                 data-search="health secretary sets timetable to end corridor care in nhs hospitals by 2028 the uk government plan expects 40 trusts to eliminate corridor care in emergency departments by march 2027, rising to 72 by march 2028, with corridor care becoming a hospital performance measure from april. nhs operations gov.uk">
+          <div class="card-tags">
+            <span class="tag tag-topic">NHS Operations</span>
+            <span class="tag tag-lens">Regulatory &amp; Policy</span>
+            <span class="tag tag-geo">UK/Europe</span>
+          </div>
+          <div class="card-date">2026-12-06</div>
+          <h3 class="card-headline">Health Secretary sets timetable to end corridor care in NHS hospitals by 2028</h3>
+          <p class="card-summary">The UK government plan expects 40 trusts to eliminate corridor care in emergency departments by March 2027, rising to 72 by March 2028, with corridor care becoming a hospital performance measure from April.</p>
+          <div class="card-footer">
+            <span class="card-source">GOV.UK</span>
+            <a class="card-link" href="https://gov.uk/government/news/health-secretary-sets-plan-for-nhs-to-eradicate-corridor-care" target="_blank" rel="noopener noreferrer">Read article &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  <div class="no-results" id="noResults">No stories match your filters. Try clearing search or selecting &ldquo;All&rdquo;.</div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><strong>Disclaimer:</strong> This dashboard is AI-compiled from public web search results across insurance, healthcare, and wealth management sources. Headlines and summaries are paraphrased for this internal briefing. Verify details against the original source before citing externally &mdash; use the &ldquo;Read article&rdquo; link on each card.</p>
+    <p>Historical coverage lives in <code>cockpit-data/story-log.csv</code> in this repository, with a rolling last-30-day export at <code>cockpit-data/story-log-last30days.xlsx</code>.</p>
+  </div>
+</footer>
+
+<script>
+  const state = { vertical: 'All', lens: 'All', geo: 'All', search: '' };
+
+  function applyFilters() {
+    const cards = document.querySelectorAll('.card');
+    let anyVisible = false;
+    const sectionCounts = {};
+
+    cards.forEach(card => {
+      const v = card.dataset.vertical, l = card.dataset.lens, g = card.dataset.geo, s = card.dataset.search;
+      const matchV = state.vertical === 'All' || v === state.vertical;
+      const matchL = state.lens === 'All' || l === state.lens;
+      const matchG = state.geo === 'All' || g === state.geo;
+      const matchS = state.search === '' || s.includes(state.search);
+      const visible = matchV && matchL && matchG && matchS;
+      card.style.display = visible ? '' : 'none';
+      if (visible) {
+        anyVisible = true;
+        sectionCounts[v] = (sectionCounts[v] || 0) + 1;
+      }
+    });
+
+    document.querySelectorAll('.vertical-section').forEach(sec => {
+      const v = sec.dataset.verticalSection;
+      const count = sectionCounts[v] || 0;
+      sec.style.display = count > 0 ? '' : 'none';
+      const countEl = sec.querySelector('.section-count');
+      if (countEl) countEl.textContent = count + (count === 1 ? ' story' : ' stories');
+    });
+
+    document.getElementById('noResults').classList.toggle('show', !anyVisible);
+  }
+
+  document.querySelectorAll('#verticalChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#verticalChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.vertical = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  document.querySelectorAll('#lensChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lensChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.lens = btn.dataset.value;
+      applyFilters();
+    });
+  });
+
+  document.getElementById('geoSelect').addEventListener('change', e => {
+    state.geo = e.target.value;
+    applyFilters();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    state.search = e.target.value.trim().toLowerCase();
+    applyFilters();
+  });
+</script>
+</body>
+</html>
