@@ -1,0 +1,62 @@
+name: Auto-merge daily cockpit edition
+
+# Each scheduled routine run pushes its edition to a fresh claude/* branch.
+# This workflow merges that branch into the live branch right away, so the
+# next day's run starts from up-to-date data (edition counter + story log),
+# and then redeploys GitHub Pages.
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+      - '!claude/intelligent-bardeen-015j3v'
+    paths:
+      - 'cockpit-data/**'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-merge-daily
+  cancel-in-progress: false
+
+env:
+  LIVE_BRANCH: claude/intelligent-bardeen-015j3v
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out live branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.LIVE_BRANCH }}
+          fetch-depth: 0
+
+      - name: Merge daily branch into live branch
+        env:
+          SOURCE: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$SOURCE"
+          if git merge-base --is-ancestor "origin/$SOURCE" HEAD; then
+            echo "Already merged; nothing to do."
+            exit 0
+          fi
+          # story-log.csv uses the union merge driver (.gitattributes); for any
+          # other conflict (edition counter, latest.html, xlsx) prefer the newer
+          # daily branch.
+          git merge --no-edit -X theirs "origin/$SOURCE" \
+            -m "Auto-merge daily cockpit edition from $SOURCE"
+          git push origin "HEAD:$LIVE_BRANCH"
+
+      # Pushes made with GITHUB_TOKEN don't trigger other workflows, but an
+      # explicit workflow_dispatch does. Running it on the live branch keeps
+      # the github-pages environment's branch rules satisfied.
+      - name: Redeploy GitHub Pages from the live branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$LIVE_BRANCH"
